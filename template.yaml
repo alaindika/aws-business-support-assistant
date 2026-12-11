@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fictional business support demo. Model calls disabled until credits are verified.
+Parameters:
+  GenerationModelId:
+    Type: String
+    Default: amazon.nova-micro-v1:0
+    Description: Confirm in-region account access before enabling. Not a cross-region profile.
+    AllowedPattern: '[a-z0-9][a-z0-9.:-]+'
+  EmbeddingModelId:
+    Type: String
+    Default: amazon.titan-embed-text-v2:0
+    AllowedValues: [amazon.titan-embed-text-v2:0]
+  IndexSha256:
+    Type: String
+    AllowedPattern: '[a-f0-9]{64}'
+    Description: SHA256 of the exact index.json bytes uploaded to the bucket.
+  ModelCallsEnabled:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+Resources:
+  IndexBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  IndexBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref IndexBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt IndexBucket.Arn
+              - !Sub '${IndexBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  SupportApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      Auth:
+        EnableIamAuthorizer: true
+        DefaultAuthorizer: AWS_IAM
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 2
+        ThrottlingRateLimit: 1
+  SupportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: support_assistant.handler.lambda_handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 28
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          GENERATION_MODEL_ID: !Ref GenerationModelId
+          EMBEDDING_MODEL_ID: !Ref EmbeddingModelId
+          INDEX_BUCKET: !Ref IndexBucket
+          INDEX_KEY: index.json
+          INDEX_SHA256: !Ref IndexSha256
+          MODEL_CALLS_ENABLED: !Ref ModelCallsEnabled
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub '${IndexBucket.Arn}/index.json'
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${GenerationModelId}'
+                - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${EmbeddingModelId}'
+      Events:
+        Ask:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SupportApi
+            Path: /ask
+            Method: POST
+            PayloadFormatVersion: '2.0'
+  SupportLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${SupportFunction}'
+      RetentionInDays: 7
+Outputs:
+  ApiEndpoint:
+    Value: !Sub 'https://${SupportApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/ask'
+  IndexBucketName:
+    Value: !Ref IndexBucket
+  FunctionName:
+    Value: !Ref SupportFunction
+  InvokePolicyResource:
+    Description: Scope execute-api:Invoke to this ARN for the demo caller.
+    Value: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${SupportApi}/*/POST/ask'
+

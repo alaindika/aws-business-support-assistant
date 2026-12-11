@@ -1,0 +1,122 @@
+[
+  {
+    "id": "RFQ_REQUIRED",
+    "title": "Information needed for a quotation",
+    "text": "A quotation request must include the product code, quantity, delivery postal code and requested delivery date. If any of these fields is missing, the estimating team must obtain it before confirming a quotation.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "QUOTE_VALIDITY",
+    "title": "Quotation validity",
+    "text": "A written quotation is valid for 14 calendar days from its issue date. After that date, staff must confirm pricing and availability again. Submitting a request does not reserve stock.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "CUSTOM_RETURNS",
+    "title": "Custom product returns",
+    "text": "Custom-cut and made-to-order products cannot be returned for change of mind. If a custom product is defective or differs from the approved specification, staff must inspect the case before deciding a remedy.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "STANDARD_RETURNS",
+    "title": "Standard product returns",
+    "text": "Unused standard products in their original packaging may be requested for return within 30 calendar days of delivery. A return authorization is required before shipping the goods back. Approved change-of-mind returns have a 10 percent restocking fee.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "RETURN_FREIGHT",
+    "title": "Return freight costs",
+    "text": "For an approved change-of-mind return, the customer pays return freight. For a confirmed supplier packing error, Northline Demo Supply pays return freight. Staff must confirm responsibility before a freight reimbursement is promised.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "DELIVERY_TIMING",
+    "title": "Delivery estimates and commitments",
+    "text": "Delivery dates shown on a quotation are estimates until the dispatch team confirms them in writing. The support team cannot promise same-day, next-day or guaranteed delivery from the policy documents alone.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "ORDER_CHANGES",
+    "title": "Changing an accepted order",
+    "text": "Requests to change an accepted order must go to the sales team. Staff must confirm whether production or dispatch has started before approving the change. The assistant cannot approve or modify an order.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "DAMAGE_REPORT",
+    "title": "Reporting damaged deliveries",
+    "text": "Report visible delivery damage within two business days of receipt. Include the order reference, photographs of the packaging and product, and a description of the damage. Do not discard the packaging until staff have reviewed the claim.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "COLLECTION",
+    "title": "Collecting an order",
+    "text": "Warehouse collection is available Monday to Friday, 09:00 to 16:00, excluding public holidays. Wait for written confirmation that the order is ready before travelling. Bring the order reference and the name of the collecting person.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "PAYMENT_TERMS",
+    "title": "Payment terms",
+    "text": "New customer orders require payment before dispatch. Thirty-day credit terms are available only after written approval by the accounts team. The assistant must not approve credit, issue refunds or take payment details.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "TAXES",
+    "title": "Taxes on quotations",
+    "text": "Quoted product prices exclude applicable taxes unless the written quotation explicitly says otherwise. Staff must calculate taxes using the delivery location and applicable tax rules; this corpus contains no tax-rate table.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "STOCK",
+    "title": "Stock availability",
+    "text": "The policy library does not contain live inventory. Stock availability and reservation must be confirmed in the inventory system by staff. A product appearing in the catalogue does not establish that it is in stock.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "SPECIFICATION",
+    "title": "Product specification confirmation",
+    "text": "Use the latest approved product specification when assessing a request. If a customer requires a tolerance or certification that is absent from that specification, send the request to engineering. Do not infer compliance from a similar product.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "SAMPLES",
+    "title": "Product samples",
+    "text": "Samples may be requested through the sales team. Availability, cost and dispatch time are confirmed individually. A sample request is not a production order.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "PRIVACY",
+    "title": "Handling sensitive information",
+    "text": "Do not send payment card numbers, passwords or government identification through support requests. Use the approved secure channel when staff require sensitive information. The demonstration corpus contains no real customer records.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "WARRANTY",
+    "title": "Standard product warranty",
+    "text": "The standard warranty covers manufacturing defects reported within 12 months of delivery. It excludes normal wear, misuse and unauthorized modifications. Staff must review the product and supporting evidence before accepting a warranty claim.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "MINIMUM_ORDER",
+    "title": "Minimum order quantities",
+    "text": "The minimum order for standard brackets is 20 units per product code. Custom brackets require an individual quotation; no universal minimum order quantity is specified for custom brackets.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "EXPRESS_SERVICE",
+    "title": "Express processing requests",
+    "text": "Express processing may be requested from the sales team. It is subject to capacity and written approval. Express processing does not guarantee a courier delivery date.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "CONFLICT_A",
+    "title": "Conflicting demonstration pickup rule A",
+    "text": "Policy version 2026-12, issued by sales: Saturday warehouse collection is available by appointment. This fictional entry intentionally conflicts with another current policy entry and needs an owner decision.",
+    "version": "2026-12-demo"
+  },
+  {
+    "id": "CONFLICT_B",
+    "title": "Conflicting demonstration pickup rule B",
+    "text": "Policy version 2026-12, issued by operations: Saturday warehouse collection is not available. This fictional entry intentionally conflicts with another current policy entry and needs an owner decision.",
+    "version": "2026-12-demo"
+  }
+]

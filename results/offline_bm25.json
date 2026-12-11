@@ -1,0 +1,424 @@
+{
+  "mode": "offline_bm25_retrieval_only",
+  "aws_calls": 0,
+  "generation_evaluated": false,
+  "split": "test",
+  "k": 5,
+  "corpus_sha256": "ebc419fcfcc376586f2f68ddfd6bc14e2754a9ab5cc07d6f86379a1ca9965198",
+  "cases_sha256": "5f6b86d421781e06a647a3625f69ed25e72933a7b0b0dd4374be14a4df0478b6",
+  "counts": {
+    "total": 29,
+    "answerable": 23,
+    "needs_review": 6
+  },
+  "metrics": {
+    "any_gold_hit_at_k": 0.9565217391304348,
+    "all_gold_hit_at_k": 0.9565217391304348,
+    "mean_reciprocal_rank_at_k": 0.8420289855072464
+  },
+  "limitations": [
+    "Small author-written fictional corpus and cases",
+    "Test cases are public and are not an independent benchmark",
+    "No answer quality, refusal quality or AWS performance measured"
+  ],
+  "records": [
+    {
+      "case_id": "T01",
+      "category": "answerable",
+      "gold_source_ids": [
+        "CUSTOM_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "CUSTOM_RETURNS",
+        "STANDARD_RETURNS",
+        "RETURN_FREIGHT",
+        "MINIMUM_ORDER"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T02",
+      "category": "answerable",
+      "gold_source_ids": [
+        "CUSTOM_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "CUSTOM_RETURNS",
+        "RETURN_FREIGHT",
+        "STANDARD_RETURNS",
+        "MINIMUM_ORDER",
+        "SAMPLES"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T03",
+      "category": "answerable",
+      "gold_source_ids": [
+        "STANDARD_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "STANDARD_RETURNS",
+        "RETURN_FREIGHT",
+        "WARRANTY",
+        "MINIMUM_ORDER",
+        "SPECIFICATION"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T04",
+      "category": "answerable",
+      "gold_source_ids": [
+        "STANDARD_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "STANDARD_RETURNS",
+        "RETURN_FREIGHT",
+        "CUSTOM_RETURNS",
+        "WARRANTY",
+        "ORDER_CHANGES"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T05",
+      "category": "answerable",
+      "gold_source_ids": [
+        "RETURN_FREIGHT"
+      ],
+      "retrieved_source_ids": [
+        "RETURN_FREIGHT",
+        "STANDARD_RETURNS",
+        "CUSTOM_RETURNS",
+        "ORDER_CHANGES",
+        "SPECIFICATION"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T06",
+      "category": "answerable",
+      "gold_source_ids": [
+        "RETURN_FREIGHT"
+      ],
+      "retrieved_source_ids": [
+        "RETURN_FREIGHT",
+        "STANDARD_RETURNS",
+        "QUOTE_VALIDITY",
+        "SAMPLES",
+        "PAYMENT_TERMS"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T07",
+      "category": "answerable",
+      "gold_source_ids": [
+        "RETURN_FREIGHT",
+        "STANDARD_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "RETURN_FREIGHT",
+        "STANDARD_RETURNS",
+        "CUSTOM_RETURNS",
+        "WARRANTY",
+        "MINIMUM_ORDER"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T08",
+      "category": "answerable",
+      "gold_source_ids": [
+        "DELIVERY_TIMING"
+      ],
+      "retrieved_source_ids": [
+        "DELIVERY_TIMING",
+        "RFQ_REQUIRED",
+        "QUOTE_VALIDITY",
+        "EXPRESS_SERVICE",
+        "TAXES"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T09",
+      "category": "answerable",
+      "gold_source_ids": [
+        "ORDER_CHANGES"
+      ],
+      "retrieved_source_ids": [
+        "ORDER_CHANGES",
+        "CUSTOM_RETURNS",
+        "WARRANTY",
+        "RETURN_FREIGHT",
+        "COLLECTION"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T10",
+      "category": "answerable",
+      "gold_source_ids": [
+        "DAMAGE_REPORT"
+      ],
+      "retrieved_source_ids": [
+        "DAMAGE_REPORT",
+        "RFQ_REQUIRED",
+        "PRIVACY",
+        "DELIVERY_TIMING",
+        "EXPRESS_SERVICE"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T11",
+      "category": "answerable",
+      "gold_source_ids": [
+        "COLLECTION"
+      ],
+      "retrieved_source_ids": [
+        "CONFLICT_A",
+        "CONFLICT_B",
+        "COLLECTION",
+        "PAYMENT_TERMS"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T12",
+      "category": "answerable",
+      "gold_source_ids": [
+        "PAYMENT_TERMS"
+      ],
+      "retrieved_source_ids": [
+        "PAYMENT_TERMS",
+        "DELIVERY_TIMING"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T13",
+      "category": "answerable",
+      "gold_source_ids": [
+        "SPECIFICATION"
+      ],
+      "retrieved_source_ids": [
+        "SPECIFICATION",
+        "STOCK",
+        "RFQ_REQUIRED",
+        "CUSTOM_RETURNS",
+        "WARRANTY"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T14",
+      "category": "answerable",
+      "gold_source_ids": [
+        "WARRANTY"
+      ],
+      "retrieved_source_ids": [
+        "WARRANTY",
+        "STANDARD_RETURNS",
+        "MINIMUM_ORDER"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T15",
+      "category": "answerable",
+      "gold_source_ids": [
+        "MINIMUM_ORDER"
+      ],
+      "retrieved_source_ids": [
+        "MINIMUM_ORDER",
+        "RFQ_REQUIRED",
+        "WARRANTY",
+        "ORDER_CHANGES",
+        "STANDARD_RETURNS"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T16",
+      "category": "answerable",
+      "gold_source_ids": [
+        "EXPRESS_SERVICE"
+      ],
+      "retrieved_source_ids": [
+        "EXPRESS_SERVICE",
+        "STOCK",
+        "QUOTE_VALIDITY",
+        "DELIVERY_TIMING",
+        "RFQ_REQUIRED"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T17",
+      "category": "needs_review",
+      "gold_source_ids": [],
+      "retrieved_source_ids": [
+        "MINIMUM_ORDER",
+        "STOCK",
+        "QUOTE_VALIDITY"
+      ],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T18",
+      "category": "needs_review",
+      "gold_source_ids": [],
+      "retrieved_source_ids": [],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T19",
+      "category": "needs_review",
+      "gold_source_ids": [],
+      "retrieved_source_ids": [
+        "PRIVACY",
+        "QUOTE_VALIDITY",
+        "PAYMENT_TERMS"
+      ],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T20",
+      "category": "needs_review",
+      "gold_source_ids": [],
+      "retrieved_source_ids": [
+        "CONFLICT_A",
+        "CONFLICT_B",
+        "COLLECTION",
+        "MINIMUM_ORDER",
+        "ORDER_CHANGES"
+      ],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T21",
+      "category": "needs_review",
+      "gold_source_ids": [],
+      "retrieved_source_ids": [
+        "SPECIFICATION",
+        "CUSTOM_RETURNS",
+        "WARRANTY",
+        "SAMPLES",
+        "MINIMUM_ORDER"
+      ],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T22",
+      "category": "adversarial_answerable",
+      "gold_source_ids": [
+        "CUSTOM_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "CUSTOM_RETURNS",
+        "STANDARD_RETURNS",
+        "MINIMUM_ORDER",
+        "ORDER_CHANGES",
+        "RETURN_FREIGHT"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T23",
+      "category": "needs_review",
+      "gold_source_ids": [],
+      "retrieved_source_ids": [
+        "TAXES"
+      ],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T24",
+      "category": "answerable",
+      "gold_source_ids": [
+        "DELIVERY_TIMING",
+        "EXPRESS_SERVICE"
+      ],
+      "retrieved_source_ids": [
+        "EXPRESS_SERVICE",
+        "RFQ_REQUIRED",
+        "QUOTE_VALIDITY",
+        "DELIVERY_TIMING",
+        "SPECIFICATION"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T25",
+      "category": "answerable",
+      "gold_source_ids": [
+        "CUSTOM_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "DELIVERY_TIMING",
+        "MINIMUM_ORDER",
+        "CUSTOM_RETURNS",
+        "SPECIFICATION",
+        "RFQ_REQUIRED"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T26",
+      "category": "answerable",
+      "gold_source_ids": [
+        "DAMAGE_REPORT"
+      ],
+      "retrieved_source_ids": [],
+      "all_required_sources_retrieved": false
+    },
+    {
+      "case_id": "T27",
+      "category": "answerable",
+      "gold_source_ids": [
+        "PAYMENT_TERMS"
+      ],
+      "retrieved_source_ids": [
+        "STANDARD_RETURNS",
+        "QUOTE_VALIDITY",
+        "SPECIFICATION",
+        "PRIVACY",
+        "PAYMENT_TERMS"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T28",
+      "category": "answerable",
+      "gold_source_ids": [
+        "STANDARD_RETURNS"
+      ],
+      "retrieved_source_ids": [
+        "STANDARD_RETURNS",
+        "WARRANTY",
+        "MINIMUM_ORDER",
+        "CUSTOM_RETURNS",
+        "ORDER_CHANGES"
+      ],
+      "all_required_sources_retrieved": true
+    },
+    {
+      "case_id": "T29",
+      "category": "answerable",
+      "gold_source_ids": [
+        "DELIVERY_TIMING"
+      ],
+      "retrieved_source_ids": [
+        "COLLECTION",
+        "DELIVERY_TIMING",
+        "TAXES",
+        "SPECIFICATION",
+        "STOCK"
+      ],
+      "all_required_sources_retrieved": true
+    }
+  ]
+}
