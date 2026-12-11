@@ -10,7 +10,7 @@ All tests block network connections; AWS adapter tests use botocore Stubber and 
 | Ruff | Passed |
 | cfn-lint template.yaml | Passed |
 | Repeated offline baseline | Byte-identical |
-| GitHub-hosted CI | Verify the workflow run for the published commit |
+| GitHub-hosted CI | Passed on commit 49c7284: https://github.com/alaindika/aws-business-support-assistant/actions/runs/48768628833 |
 | AWS deployment | Not performed |
 | Live model integration | Not performed |
 | Live IAM unsigned-request rejection | Not performed |
