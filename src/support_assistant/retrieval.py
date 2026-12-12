@@ -49,6 +49,20 @@ class BM25Retriever:
         self.average_length = sum(self.lengths) / len(documents) or 1
         self.df = Counter(t for c in self.counts for t in c)
 
+    @classmethod
+    def from_index(cls, index: Any) -> BM25Retriever:
+        fields = {"schema_version", "retrieval_mode", "corpus_sha256", "documents"}
+        if not isinstance(index, dict) or set(index) != fields:
+            raise ContractError("Invalid BM25 index fields")
+        if type(index["schema_version"]) is not int or index["schema_version"] != 1:
+            raise ContractError("Unsupported BM25 index schema")
+        if index["retrieval_mode"] != "bm25":
+            raise ContractError("BM25 retrieval mode mismatch")
+        documents = parse_corpus(index["documents"])
+        if index["corpus_sha256"] != corpus_digest(documents):
+            raise ContractError("Corpus digest mismatch")
+        return cls(documents)
+
     def retrieve(self, question: str, k: int = 5) -> list[Hit]:
         if type(k) is not int or not 1 <= k <= 20:
             raise ContractError("k must be between 1 and 20")
@@ -66,6 +80,17 @@ class BM25Retriever:
             if score > 0:
                 hits.append(Hit(doc, score))
         return sorted(hits, key=lambda h: (-h.score, h.document.id))[:k]
+
+
+def build_bm25_index(documents: list[Document]) -> dict[str, Any]:
+    """Package actual source documents for lexical retrieval, without vectors or model calls."""
+    ordered = sorted(documents, key=lambda d: d.id)
+    return {
+        "schema_version": 1,
+        "retrieval_mode": "bm25",
+        "corpus_sha256": corpus_digest(ordered),
+        "documents": [asdict(d) for d in ordered],
+    }
 
 
 def build_dense_index(documents: list[Document], embedder: Embedder) -> dict[str, Any]:

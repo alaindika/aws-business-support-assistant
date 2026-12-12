@@ -91,7 +91,34 @@ optional Codex deployment session with MXC and command network access. The setup
 performs local validation and packaging, not application AWS calls.
 
 CI parses the script using Windows PowerShell. This is a syntax check, not execution of
-the setup, proof of working Windows networking or evidence of deployment. The application
-test count remains 88. The script's embedded Python checks were also parsed locally.
+the setup, proof of working Windows networking or evidence of deployment. At that revision,
+the application test count was 88. The script's embedded Python checks were also parsed locally.
 `.gitattributes` keeps text checkouts in LF form for cross-platform manifest verification.
+
+## BM25 deployment option, 2026-12-12
+
+The operator reported a real Titan index-build attempt rejected with ThrottlingException
+and an applied on-demand RPM quota of zero. This is separate from the offline checks.
+No successful live embeddings, generated answers or deployed resources have been verified.
+Actual incurred cost for that operator attempt is not independently established.
+
+The new explicit BM25 path packages the actual corpus without embedding fields or vectors,
+validates its corpus digest and uses the same lexical ranking as the saved baseline. It does
+not call Titan. The template removes the embedding-model invocation permission in BM25 mode.
+The API reports its retrieval mode so that lexical and dense runs are distinguishable.
+
+All 99 automated tests passed with 94.71% application statement coverage (483/510). Tests
+include both handler paths using stubbed S3 and Bedrock responses; BM25 accepts only the
+generation call, while dense mode also expects a real adapter-shaped embedding request.
+These are SDK-contract tests, not live model measurements. Index corruption, mode confusion,
+unexpected vector fields, modified policies and overwrite attempts are rejected in tests.
+The current machine-readable coverage report reflects this run; earlier counts above are
+historical records. Live generation still requires usable applied answer-model capacity.
+
+Ruff, template lint, SAM build and built-template lint passed. The built handler imported
+successfully, accepted the real BM25 snapshot and returned `live_usage_disabled` with the
+model-call switch off. Two local snapshots were byte-identical, with SHA256
+`c0b59fa61164859d13cfa040ddcd697ca56f527648c3d429359487527da5d0d4`.
+Loading that snapshot reproduced the original BM25 retrieval report exactly. These are
+local packaging and retrieval checks, not evidence of a deployed API or live generation.
 

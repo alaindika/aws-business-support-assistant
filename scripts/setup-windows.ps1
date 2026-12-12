@@ -89,12 +89,17 @@ AWS profile: $AwsProfile
 Expected account: $ExpectedAccount
 Application region: us-east-2
 ConcurrencyMode: account-pool
+RetrievalMode: bm25
 Keep the Free Plan, with US`$0 out of pocket. No advanced features or paid support.
 Verify identity, current credits and service eligibility once before real usage.
 Do not repeat toolkit setup, sign-in or quota requests when those checks pass.
 
-Build the real Titan index and record its exact SHA256. Prepare and inspect the
-support-assistant-demo change set with ModelCallsEnabled=false and account-pool mode,
+The owner reported zero Titan embedding RPM. Do not retry that unavailable dependency.
+Check the selected Nova Lite model's applied on-demand quotas before generation.
+Build the real BM25 corpus snapshot with build-index --retrieval-mode bm25 and record
+its exact SHA256. This is real source text, not a vector index or a Titan experiment.
+Prepare and inspect the support-assistant-demo change set with RetrievalMode=bm25,
+ModelCallsEnabled=false and ConcurrencyMode=account-pool,
 then execute the documented demo deployment. Retain IAM API authentication, private
 storage and scoped permissions. Upload the exact index using actual stack outputs.
 After stack checks pass, test unsigned rejection, enable one signed live smoke test,

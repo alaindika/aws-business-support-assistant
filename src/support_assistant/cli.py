@@ -15,7 +15,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .aws import TitanEmbedder, clients
 from .contracts import canonical_bytes, corpus_digest, digest, load_corpus, parse_question
 from .evaluation import load_cases, retrieval_report, write_review_sheet
-from .retrieval import BM25Retriever, build_dense_index
+from .retrieval import BM25Retriever, build_bm25_index, build_dense_index
 from .service import SYSTEM_PROMPT
 
 
@@ -61,6 +61,8 @@ def main() -> None:
         item.add_argument("--output", type=Path)
         if command == "demo":
             item.add_argument("--question", default="Can I return custom-cut goods?")
+        if command == "build-index":
+            item.add_argument("--retrieval-mode", choices=["dense", "bm25"], default="dense")
         if command in {"build-index", "evaluate-live"}:
             item.add_argument(
                 "--allow-aws",
@@ -72,7 +74,10 @@ def main() -> None:
             item.add_argument("--endpoint", required=True)
             item.add_argument("--repeats", type=int, choices=[1, 2], default=1)
     args = parser.parse_args()
-    if args.command in {"build-index", "evaluate-live"} and not args.allow_aws:
+    needs_aws = args.command == "evaluate-live" or (
+        args.command == "build-index" and args.retrieval_mode == "dense"
+    )
+    if needs_aws and not args.allow_aws:
         parser.error(
             "No AWS calls made. Explicit --allow-aws and verified credit coverage required."
         )
@@ -95,8 +100,11 @@ def main() -> None:
             parser.error("--output is required")
         if args.output.exists():
             parser.error("Index output exists; select a new snapshot path before spending credits")
-        runtime, _ = clients(args.region, allow_aws=True)
-        result = build_dense_index(documents, TitanEmbedder(runtime))
+        if args.retrieval_mode == "bm25":
+            result = build_bm25_index(documents)
+        else:
+            runtime, _ = clients(args.region, allow_aws=True)
+            result = build_dense_index(documents, TitanEmbedder(runtime))
     else:
         cases = load_cases(args.cases, documents)
         if args.command == "review-sheet":
@@ -150,6 +158,6 @@ def main() -> None:
     text = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(text, encoding="utf-8")
+        args.output.write_text(text, encoding="utf-8", newline="\n")
     else:
         print(text, end="")

@@ -4,15 +4,17 @@ An evidence-linked support API for a fictional supplier, with Python retrieval, 
 Bedrock adapters, an IAM-authenticated serverless deployment template and auditable evaluation.
 
 **Status: locally tested and SAM build verified; AWS deployment and live model evaluation are pending.**
-The application has not been deployed or invoked against live models. No claim of production usage,
+The application has not been deployed. A local operator reported a rejected Titan index-build
+attempt with zero applied embedding capacity. No successful live embeddings or generated
+answers have been recorded. No claim of production usage,
 customer adoption, time saved or generated-answer accuracy is made.
 
 | Verified locally | Result |
 | --- | --- |
-| Automated tests | 88 passed; 93.58% statement coverage |
+| Automated tests | 99 passed; 94.71% statement coverage |
 | SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
-| AWS model quality and deployment | Pending; no live calls |
+| AWS model quality and deployment | Pending; Titan build attempt throttled |
 
 ## See the work in two minutes
 
@@ -53,8 +55,9 @@ flowchart TD
     A[Signed client request] --> B[API Gateway: IAM authorization]
     B --> C[Python Lambda]
     C --> D[Private S3: pinned document index]
-    C --> E[Bedrock: query embedding]
-    E --> F[Cosine retrieval in Lambda]
+    C -->|dense mode| E[Bedrock: query embedding]
+    C -->|BM25 mode| F[BM25 or cosine retrieval]
+    E --> F
     D --> F
     F --> G[Bedrock: draft from passages]
     G --> H[JSON and citation validation]
@@ -62,12 +65,15 @@ flowchart TD
     C --> J[CloudWatch: request ID and status only]
 ```
 
-The intended AWS request path uses Titan Text Embeddings V2 and a configurable in-region Converse model.
+The intended AWS request path supports two explicit retrieval modes. `dense` uses Titan Text
+Embeddings V2 and cosine search. `bm25` uses the real policy text and lexical ranking in Lambda
+without any embedding calls. Both can use a configurable in-region Converse model for answers.
 The template defaults to Amazon Nova Lite (`amazon.nova-lite-v1:0`), and live CLI commands
 default to Ohio (`us-east-2`). AWS documents direct in-region inference for Nova Lite in Ohio;
 Nova Micro requires cross-region inference there. Actual project access and credit coverage
-must still be checked. No live Nova Lite results have been measured.
-The local retrieval baseline uses BM25 and no embeddings or model calls.
+must still be checked, including nonzero applied inference quotas. No live Nova Lite results
+have been measured. The local retrieval baseline uses BM25 and no model calls. BM25 deployment
+uses that same retrieval algorithm; it is not vector search or a successful Titan integration.
 
 ## What is implemented
 
@@ -79,6 +85,7 @@ The local retrieval baseline uses BM25 and no embeddings or model calls.
 - SAM infrastructure, scoped Bedrock/S3 permissions, private encrypted storage and IAM API access.
 - Explicit concurrency modes: one-execution reservation by default, or shared account capacity
   for a controlled demo in a reduced-quota account. The latter has no per-function cap.
+- Explicit BM25 deployment option with a hashed real-corpus snapshot and no embedding permission.
 - Reproducible lexical evaluation and a blank human-review sheet for later live outputs.
 - CI configuration for tests, lint, infrastructure lint and baseline reproducibility.
 

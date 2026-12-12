@@ -148,3 +148,34 @@ def test_build_index_checks_output_before_making_calls(monkeypatch, tmp_path):
     with pytest.raises(SystemExit):
         main()
     assert output.read_text() == "keep me"
+
+
+def test_bm25_index_command_uses_real_corpus_without_aws(monkeypatch, tmp_path):
+    from support_assistant.contracts import load_corpus
+    from support_assistant.retrieval import BM25Retriever
+
+    def forbid_aws(*args, **kwargs):
+        raise AssertionError("BM25 index creation must not create AWS clients")
+
+    monkeypatch.setattr(cli, "clients", forbid_aws)
+    output = tmp_path / "bm25.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "support-assistant",
+            "build-index",
+            "--retrieval-mode",
+            "bm25",
+            "--output",
+            str(output),
+        ],
+    )
+    main()
+    index = json.loads(output.read_text())
+    assert len(index["documents"]) == 20
+    assert (
+        BM25Retriever.from_index(index).documents
+        == BM25Retriever(load_corpus("data/corpus.json")).documents
+    )
+    with pytest.raises(SystemExit):
+        main()

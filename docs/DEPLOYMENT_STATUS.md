@@ -1,14 +1,14 @@
 # Deployment status and continuation
 
-Updated 2026-12-12. This revision adds an explicit account-pool concurrency option and
-validates the SAM transform, infrastructure template and function build. Application runtime
-code and model IDs are unchanged from commit c812e0550d61705adfbe6688d446c6d2e5ace5ae.
+Updated 2026-12-12. This revision adds an explicit BM25 deployment mode that does not call
+Titan. It retains dense retrieval as a separate option and the account-pool concurrency
+choice. Live answer generation still depends on usable applied Nova Lite capacity.
 
 ## Evidence and limits
 
 | Item | Status | Evidence scope |
 | --- | --- | --- |
-| Automated tests | 88 passed, 93.58% statement coverage | Executed in the hosted Linux development environment |
+| Automated tests | 99 passed, 94.71% statement coverage | Executed in the hosted Linux development environment |
 | SAM translation | Passed; conditional concurrency, disabled-call wiring and IAM API auth retained | Offline transformation using a fictional artifact location, no AWS calls |
 | Ruff and source template lint | Passed | Executed in that environment |
 | SAM build | Passed with SAM CLI 1.175.0 and Python 3.12.16 | Python 3.12, arm64 target; no container required for this dependency set |
@@ -17,16 +17,21 @@ code and model IDs are unchanged from commit c812e0550d61705adfbe6688d446c6d2e5a
 | Native package extensions | None found in the built function package | No `.so` or `.pyd` files; not a live arm64 runtime test |
 | Built handler with model calls disabled | Returned 503 `live_usage_disabled` | One local handler call, no AWS service or model request |
 | AWS identity and regional model access | Successful in the owner's local AWS MCP report | Report supplied by the owner; not independently executed in the hosted environment |
+| Titan index creation | ThrottlingException; applied on-demand RPM reported as zero | Owner's private local attempt and quota report; no successful embeddings recorded |
+| BM25 alternative | Implemented and locally tested using the actual 20 policy sections | No embedding request or fabricated vector artifact |
+| Nova Lite inference quota | Not yet established here | Authorization alone does not establish nonzero applied capacity |
 | Free Plan | FREE, ACTIVE, US$100 remaining, expiry 2027-06-11 | Owner's local Free Tier API report; point-in-time account evidence |
 | Lambda concurrency | Quota 10 blocks reserved mode; account-pool option prepared | Owner's account-settings report plus offline template validation; account-pool not yet deployed |
 | Quota support request | Submitted and visibly Open in AWS Settings | Independently observed in the signed-in Settings browser; private case details omitted |
 | Owner's local coding-agent shell | MXC starts; repository, network and tool preparation remain pending | Owner's reports; ordinary-PowerShell setup helper not yet run there |
 | Deployed application resources | Not created | No completed deployment or stack outputs |
-| Live generated answers, latency and cost | Not measured | No live model requests or cloud evaluation runs |
+| Live generated answers, latency and cost | Not measured | No successful generation or cloud evaluation run; rejected-request cost unverified |
 
 Installing build tools and downloading dependencies are separate from using AWS services.
 SAM telemetry and EC2 credential metadata discovery were disabled for the hosted build.
 There were no application AWS service calls during these local checks.
+The owner's separate rejected Titan request is not part of the offline test run. Its actual
+incurred cost remains unverified; the available credit balance is not a measured request cost.
 
 ### Windows preparation update
 
@@ -62,14 +67,15 @@ See the Windows preparation section of [DEPLOYMENT.md](DEPLOYMENT.md).
    [DEPLOYMENT.md](DEPLOYMENT.md), or use an authorized execution environment that already
    has the correct temporary AWS session. A hosted build does not transfer the owner's
    local credentials or repair Windows permissions.
-5. After selecting the concurrency mode and passing the cost gate, follow the runbook:
-   build the real 20-document Titan
-   index, record its exact SHA256, and prepare the `support-assistant-demo` change set with
-   `ConcurrencyMode=account-pool` and model calls disabled. Never substitute a fixture index or a placeholder digest to claim
+5. Select `RetrievalMode=bm25` to avoid the zero-capacity Titan dependency. After the cost
+   gate passes, build the real 20-document BM25 snapshot locally, record its exact SHA256
+   and prepare the `support-assistant-demo` change set with `ConcurrencyMode=account-pool`,
+   `RetrievalMode=bm25` and model calls disabled. Never substitute a fixture index or a placeholder digest to claim
    a live integration. Inspect the change set for only the documented demo resources and
    scoped role policies before executing it.
-6. Upload the exact index to the private bucket from stack outputs. Enable model calls only
-   for the controlled smoke test and evaluation. Check unsigned rejection, then send one
+6. Upload the exact index to the private bucket from stack outputs. Verify applied Nova Lite
+   capacity before enabling model calls for the controlled smoke test and evaluation.
+   Check unsigned rejection, then send one
    signed smoke request before running the eight-case development set. Stop on access or
    transport failures rather than consuming credits with repeated retries.
 7. Preserve actual responses, failures, token usage and timestamps. Freeze the prompt,

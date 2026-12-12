@@ -2,10 +2,12 @@
 
 ## 1. Small corpus, transparent retrieval
 
-The first cloud version stores one vector per short policy section in a JSON object in S3.
-Each record contains source ID, title, text and version. Lambda loads and verifies the index
-once per warm execution environment. Query embeddings use the same configured model and
-dimension as the corpus. Cosine search is linear in document count and vector dimension.
+The dense cloud option stores one vector per short policy section in a JSON object in S3.
+The BM25 option stores the real documents without embedding metadata or vectors. Each source
+record contains ID, title, text and version. Lambda loads and verifies its selected snapshot
+once per warm execution environment. Dense query embeddings use the same configured model
+and dimension as the corpus. Cosine search is linear in document count and vector dimension.
+BM25 uses the documented tokenizer and term-based ranking from the local baseline.
 
 This is suitable for 20 short documents, not a claim of large-scale search performance.
 At thousands of documents or with strict latency/concurrency requirements, measure memory,
@@ -78,4 +80,21 @@ The demo retains IAM authentication, low best-effort API throttling, bounded inp
 timeouts and disabled model calls at initial deployment. Sequential evaluation limits the
 test client's own concurrency, not every possible authorized caller. These controls do not
 establish a hard spending cap. The selected mode is included in stack outputs for review.
+
+## 10. BM25 avoids an unavailable embedding dependency
+
+The owner reported Titan on-demand RPM of zero and a ThrottlingException during index
+creation. Authorization and regional availability do not prove that inference capacity is
+usable. Retrying a known zero-capacity model is not a useful deployment strategy.
+
+`RetrievalMode=bm25` uses a real, deterministic corpus snapshot with a corpus digest and an
+operator-supplied full-file SHA256. It validates the schema, rejects vectors or embedding
+metadata, and builds lexical statistics in Lambda. The generated application policy excludes
+Titan invocation access for this mode. It is an explicit alternative, not a hidden runtime
+fallback, fabricated vector index or successful Titan experiment.
+
+Answer generation still needs a nonzero applied quota for the selected Converse model.
+If Nova Lite is also unavailable, leave model calls disabled and report that limitation.
+Do not replace failed inference with synthetic answers or claim an end-to-end live AI run.
+BM25's known vocabulary misses remain part of the evaluation record.
 

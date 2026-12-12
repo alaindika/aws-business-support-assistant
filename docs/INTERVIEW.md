@@ -18,8 +18,9 @@ Even after a live deployment, describe it as a deployed demonstration, not produ
 1. **Why build this instead of another model?** To demonstrate the delivery path: API, cloud
    integration, validation, failure handling and evidence. Research evaluation alone does not
    show deployment experience.
-2. **Why no vector database?** The corpus has 20 sections. A small S3 index and cosine search
-   keep the first version inspectable. Measure requirements before adding infrastructure.
+2. **Why no vector database?** The corpus has 20 sections. S3 stores a checked snapshot for
+   BM25, or a small dense index for cosine search. The BM25 deployment option avoids a
+   zero-capacity Titan dependency. Measure requirements before adding infrastructure.
 3. **Can your validator detect every hallucination?** No. It detects missing/unknown sources
    and fabricated quotes. A false conclusion can cite a real quote. Human claim review measures
    that separately, and a negative-control test demonstrates the boundary.
@@ -34,6 +35,9 @@ Even after a live deployment, describe it as a deployed demonstration, not produ
 7. **What would you change for real customer use?** Obtain approved sources and data permissions;
    test on representative requests; define policy ownership and precedence; review failure and
    privacy risks; measure end-to-end latency, costs and staff review; validate before rollout.
+8. **Did BM25 fix the embedding model?** No. It removes the embedding dependency from an
+   explicitly selected deployment path. It is lexical retrieval, with known vocabulary
+   limitations. It is not a successful embedding integration or a measured quality gain.
 
 ## Portfolio positioning
 

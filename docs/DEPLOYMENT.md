@@ -5,8 +5,11 @@
 The owner authorized **US$0 out of pocket**. An Ohio project was verified in AWS Settings
 on 2026-12-12: Free plan, US$100 remaining credits, expiry 2027-06-11, US$0 due. These are
 point-in-time setup observations, not evidence of deployment or future credit availability.
-No application cloud resources have been created and no live model calls have been made.
-Instructions below remain an unexecuted runbook until a deployment record proves otherwise.
+No application cloud resources have been created. The owner reported a Titan index-build
+attempt rejected with ThrottlingException and an applied on-demand RPM quota of zero.
+No successful live embeddings or generated answers have been recorded. Incurred cost has
+not been independently verified. Instructions remain a runbook until deployment evidence
+proves the corresponding steps were completed.
 
 Before resource creation or model usage, the owner must sign up or sign in securely, confirm
 the account plan, unused credit amount, expiration, region and service coverage. No automatic
@@ -20,8 +23,9 @@ secrets into chat. Prefer AWS CloudShell or temporary sign-in credentials to lon
 ## Prerequisites
 
 - Python 3.12, AWS CLI, AWS SAM CLI and a verified AWS session.
-- One region where both models are available to the project without unsupported cross-region
-  inference. The selected region is us-east-2 (Ohio). Defaults are amazon.nova-lite-v1:0
+- One region where the selected models have usable applied quotas without unsupported
+  cross-region inference. Dense retrieval needs both models; BM25 needs only the answer
+  model. The selected region is us-east-2 (Ohio). Defaults are amazon.nova-lite-v1:0
   and amazon.titan-embed-text-v2:0 with 256 dimensions. AWS documents direct in-region Nova
   Lite support in Ohio. Nova Micro is not a suitable direct model ID in Ohio because it
   requires cross-region inference there. Do not use a `us.` inference profile as a workaround
@@ -162,10 +166,39 @@ pytest --cov=support_assistant --cov-report=term-missing
 cfn-lint template.yaml
 ```
 
-## 2. Verify model access and build the index
+## 2. Select retrieval mode and build the real source snapshot
 
-After the cost/access gate is satisfied, building the index makes one embedding call for each
-of the 20 documents. This is real provider usage. Do not run merely to test the CLI.
+Authorization, regional availability and credits do not establish nonzero inference capacity.
+The owner reported zero applied Titan embedding RPM. Do not retry that model until capacity
+is available. AWS documents RPM, rather than TPM, as the relevant embedding throttle.
+
+Choose exactly one retrieval path:
+
+| RetrievalMode | Snapshot | Provider dependency |
+| --- | --- | --- |
+| `bm25` | Real policy documents, corpus digest and lexical-mode metadata | No embedding model; Nova Lite capacity still required for answers |
+| `dense` (template default) | Real policy documents and Titan vectors | Nonzero Titan and Nova Lite capacity |
+
+### BM25 option for the zero-Titan-quota project
+
+This command is entirely local. It packages the actual 20 fictional policy documents, not
+mock vectors or a fabricated embedding result. The BM25 snapshot rejects vector fields and
+embedding metadata. The runtime verifies its full SHA256 and corpus digest before retrieval.
+
+```bash
+python -m support_assistant build-index --retrieval-mode bm25 --output artifacts/index-bm25.json
+python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('artifacts/index-bm25.json').read_bytes()).hexdigest())"
+```
+
+Deploy this snapshot with `RetrievalMode=bm25`. The template removes the embedding-model
+invocation permission for this mode. Nova Lite authorization, in-region availability and
+applied on-demand/shared quotas must still be checked before enabling model calls. If those
+quotas are also zero, do not claim live answer generation or repeatedly invoke the model.
+
+### Dense option when actual embedding capacity is available
+
+After the cost, quota and access gates pass, this command makes one real embedding request
+for each of the 20 documents. It is provider usage, not an offline test.
 
 ```bash
 python -m support_assistant build-index --allow-aws --region us-east-2 \
@@ -173,8 +206,9 @@ python -m support_assistant build-index --allow-aws --region us-east-2 \
 python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('artifacts/index.json').read_bytes()).hexdigest())"
 ```
 
-Record the output digest as INDEX_SHA256 and record the corpus digest and model in the index.
-The index contains fictional text and embeddings. Keep local/account deployment evidence out
+Record the selected snapshot digest as INDEX_SHA256 and its mode/corpus digest in the evidence.
+A dense index contains fictional text and real embeddings; BM25 contains text without vectors.
+The CLI refuses to overwrite existing snapshot paths. Keep local/account deployment evidence out
 of version control until reviewed. Shared documentation must contain no session credentials.
 
 ## 3. Build and deploy with model calls disabled
@@ -185,28 +219,33 @@ sam deploy --guided
 ```
 
 Use stack name support-assistant-demo, region us-east-2, GenerationModelId=amazon.nova-lite-v1:0,
-the actual index digest and ModelCallsEnabled=false. For the reduced-quota project, explicitly
-set ConcurrencyMode=account-pool. The default reserved mode still requires sufficient quota.
+the actual selected snapshot digest and ModelCallsEnabled=false. For the reduced-quota project,
+explicitly set ConcurrencyMode=account-pool and RetrievalMode=bm25. The default reserved mode
+still requires sufficient concurrency quota; default dense mode still requires Titan capacity.
 SAM may create an artifact bucket and
 IAM role. Review the change
 set and required capabilities; do not approve unknown resources. Do not enable public auth.
 No deploy workflow runs automatically in GitHub Actions.
 
 Read IndexBucketName from the stack outputs, then upload the exact index.json to that bucket
-at key index.json. Do not use a guessed bucket name. This upload consumes storage/API usage.
+at key index.json. For BM25, use artifacts/index-bm25.json; for dense, use artifacts/index.json.
+Do not use a guessed bucket name. This upload consumes storage/API usage.
 
 ```bash
-aws s3 cp artifacts/index.json s3://YOUR_STACK_OUTPUT_BUCKET/index.json
+aws s3 cp artifacts/index-bm25.json s3://YOUR_STACK_OUTPUT_BUCKET/index.json
 ```
 
 The template uses private, encrypted, TLS-only S3; IAM auth; an explicit concurrency mode;
 low request throttling targets; and 7-day application log retention. Only reserved mode
 caps the function at one execution. These are controls, not guarantees of zero spend or
 complete abuse prevention. Record the ConcurrencyMode stack output with the deployment evidence.
+Also record RetrievalMode. A deployed stack with model calls disabled is infrastructure
+evidence, not a working live AI answer demonstration.
 
 ## 4. Enable, smoke-test and record evidence
 
-Only after confirming remaining credits and model access, update the stack with
+Only after confirming remaining credits, model access and usable applied answer-model quotas,
+update the stack with
 ModelCallsEnabled=true. Give the human demo caller execute-api:Invoke on the exact
 InvokePolicyResource stack output, not every API in the account.
 
@@ -225,7 +264,9 @@ signed_request in support_assistant.cli with one question. Verify cost/access be
 Then freeze code, prompt and index before recording test runs. HTTP failures are recorded as
 errors, not refusals. Authentication or transport failures stop the run; service failures
 remain in the record. Keep partial files and report attempted and completed coverage.
-Two full test runs issue 58 requests, each with a query embedding and generation call.
+Two full test runs issue 58 HTTP requests. BM25 makes no embedding requests and skips
+generation when no source is retrieved. Dense retrieval also requires query embedding
+capacity. Record actual provider usage instead of assuming every request made both calls.
 
 ```bash
 python -m support_assistant evaluate-live --split test --repeats 2 --allow-aws \
@@ -269,4 +310,6 @@ evidence can remain public while the chargeable endpoint is disabled.
 - https://learn.chatgpt.com/docs/agent-approvals-security
 - https://learn.chatgpt.com/docs/config-file/config-advanced
 - https://docs.astral.sh/uv/guides/tools/
+- https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html
+- https://docs.aws.amazon.com/general/latest/gr/bedrock.html
 

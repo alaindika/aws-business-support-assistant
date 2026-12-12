@@ -21,6 +21,9 @@ def test_template_has_auth_scoped_resources_and_disabled_live_calls():
     statements = function["Policies"][0]["Statement"]
     assert statements[0]["Action"] == "s3:GetObject"
     assert statements[1]["Action"] == "bedrock:InvokeModel"
+    embedding_permission = statements[1]["Resource"][1]
+    assert embedding_permission["Fn::If"][0] == "UseDenseRetrieval"
+    assert embedding_permission["Fn::If"][2] == {"Ref": "AWS::NoValue"}
     assert "*" not in str(statements)
     blocks = resources["IndexBucket"]["Properties"]["PublicAccessBlockConfiguration"]
     assert all(blocks.values())
@@ -33,7 +36,7 @@ def test_sam_transform_preserves_auth_and_explicit_concurrency_choice():
     )
     translated = transform(
         deepcopy(template),
-        {"ConcurrencyMode": "account-pool", "IndexSha256": "a" * 64},
+        {"ConcurrencyMode": "account-pool", "RetrievalMode": "bm25", "IndexSha256": "a" * 64},
         SimpleNamespace(
             load=lambda: {
                 "AWSLambdaBasicExecutionRole": (
@@ -53,5 +56,10 @@ def test_sam_transform_preserves_auth_and_explicit_concurrency_choice():
         "Ref": "ModelCallsEnabled"
     }
     assert "ProvisionedConcurrencyConfig" not in function
+    assert function["Environment"]["Variables"]["RETRIEVAL_MODE"] == {"Ref": "RetrievalMode"}
+    policy = translated["Resources"]["SupportFunctionRole"]["Properties"]["Policies"][0]
+    embedding_permission = policy["PolicyDocument"]["Statement"][1]["Resource"][1]
+    assert embedding_permission["Fn::If"][0] == "UseDenseRetrieval"
+    assert embedding_permission["Fn::If"][2] == {"Ref": "AWS::NoValue"}
     api = translated["Resources"]["SupportApi"]["Properties"]["Body"]
     assert api["paths"]["/ask"]["post"]["security"] == [{"AWS_IAM": []}]

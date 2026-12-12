@@ -24,8 +24,14 @@ Parameters:
     Default: reserved
     AllowedValues: [reserved, account-pool]
     Description: Reserved caps this function at one. Account-pool shares the regional quota with no per-function cap.
+  RetrievalMode:
+    Type: String
+    Default: dense
+    AllowedValues: [dense, bm25]
+    Description: BM25 uses real policy text without embedding calls. Generation still requires Bedrock capacity.
 Conditions:
   ReserveOneExecution: !Equals [!Ref ConcurrencyMode, reserved]
+  UseDenseRetrieval: !Equals [!Ref RetrievalMode, dense]
 Resources:
   IndexBucket:
     Type: AWS::S3::Bucket
@@ -86,6 +92,7 @@ Resources:
           INDEX_KEY: index.json
           INDEX_SHA256: !Ref IndexSha256
           MODEL_CALLS_ENABLED: !Ref ModelCallsEnabled
+          RETRIEVAL_MODE: !Ref RetrievalMode
       Policies:
         - Version: '2012-10-17'
           Statement:
@@ -96,7 +103,10 @@ Resources:
               Action: bedrock:InvokeModel
               Resource:
                 - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${GenerationModelId}'
-                - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${EmbeddingModelId}'
+                - !If
+                  - UseDenseRetrieval
+                  - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${EmbeddingModelId}'
+                  - !Ref 'AWS::NoValue'
       Events:
         Ask:
           Type: HttpApi
@@ -111,6 +121,9 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${SupportFunction}'
       RetentionInDays: 7
 Outputs:
+  RetrievalMode:
+    Description: BM25 is lexical retrieval, not vector search or Titan inference.
+    Value: !Ref RetrievalMode
   ConcurrencyMode:
     Description: Account-pool has no per-function concurrency cap. Recheck regional quota before live usage.
     Value: !Ref ConcurrencyMode

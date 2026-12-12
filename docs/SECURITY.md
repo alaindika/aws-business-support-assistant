@@ -10,6 +10,7 @@ This is a small demonstration, not a production security assessment.
 | Public source storage | S3 public-access block, encryption, TLS-only bucket policy | Account permissions still require review |
 | Broad application privileges | Read one index object; invoke configured foundation models | SAM default logging role also grants logging permissions |
 | Index corruption | Full-object SHA256 plus corpus/model/dimension checks | Authorized operator can still publish a bad policy |
+| Embedding capacity unavailable | Explicit BM25 mode uses real source text and removes embedding invocation permission | Answer-model capacity remains required; lexical vocabulary misses remain |
 | Fabricated references | Retrieved-source membership and exact-substring validation | Does not verify semantic entailment |
 | Prompt injection | Treat question/source text as data; fixed system prompt; no action tools | Prompt-only defense is not a proven isolation mechanism |
 | Customer data in logs | Application logs only request ID and HTTP status | AWS access/audit logs and account configuration must also be reviewed |

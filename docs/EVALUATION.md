@@ -29,7 +29,8 @@ the independence of the results.
 ## Live generation protocol, pending
 
 1. Confirm account credits, access, IAM permissions and model availability. Record the model ID,
-   region, source code commit, index SHA256, corpus digest, question file hash and deployment ID.
+   region, retrieval mode, source code commit, index SHA256, corpus digest, question file hash
+   and deployment ID. Model authorization alone does not establish usable inference quota.
 2. Run dev cases to validate plumbing. Freeze the prompt/configuration before a test run.
 3. Run all test cases once, then optionally repeat once at temperature zero. Save all outputs,
    including validation fallbacks and errors. Do not discard bad runs or silently substitute them.
@@ -58,7 +59,7 @@ alone is easy to overinterpret. Two runs show only observed repeatability on thi
 
 ## Cost and performance
 
-Token-based estimates need dated model/region prices; they exclude embeddings, API Gateway,
+Token-based estimates need dated model/region prices; they exclude dense-mode embeddings, API Gateway,
 Lambda, logs, storage, network and retries unless explicitly included. Billing may be delayed
 or aggregated. Report gross estimated usage and net amount billed after credits separately.
 Do not claim cost per request, p95 cloud latency or zero-cost operation before observing them.

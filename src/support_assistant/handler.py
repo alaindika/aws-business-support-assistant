@@ -12,7 +12,7 @@ from typing import Any
 
 from .aws import BedrockGenerator, LiveUsageDisabled, TitanEmbedder, clients, read_index
 from .contracts import ContractError, parse_question
-from .retrieval import DenseRetriever
+from .retrieval import BM25Retriever, DenseRetriever
 from .service import SupportService
 
 LOG = logging.getLogger(__name__)
@@ -23,15 +23,19 @@ LOG.setLevel(logging.INFO)
 def get_service() -> SupportService:
     if os.environ.get("MODEL_CALLS_ENABLED", "false") != "true":
         raise LiveUsageDisabled("Model calls disabled")
+    retrieval_mode = os.environ.get("RETRIEVAL_MODE", "dense")
+    if retrieval_mode not in {"dense", "bm25"}:
+        raise ContractError("Unsupported retrieval mode")
     runtime, s3 = clients(os.environ["AWS_REGION"], allow_aws=True)
-    embedder = TitanEmbedder(runtime, os.environ["EMBEDDING_MODEL_ID"])
     index = read_index(
         s3, os.environ["INDEX_BUCKET"], os.environ["INDEX_KEY"], os.environ["INDEX_SHA256"]
     )
-    return SupportService(
-        DenseRetriever(index, embedder),
-        BedrockGenerator(runtime, os.environ["GENERATION_MODEL_ID"]),
-    )
+    if retrieval_mode == "bm25":
+        retriever = BM25Retriever.from_index(index)
+    else:
+        embedder = TitanEmbedder(runtime, os.environ["EMBEDDING_MODEL_ID"])
+        retriever = DenseRetriever(index, embedder)
+    return SupportService(retriever, BedrockGenerator(runtime, os.environ["GENERATION_MODEL_ID"]))
 
 
 def reply(code: int, payload: dict[str, Any]) -> dict[str, Any]:
@@ -70,7 +74,14 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         request_validated = True
         result = get_service().ask(question)
         status_code = 200
-        return reply(200, {**result, "request_id": request_id})
+        return reply(
+            200,
+            {
+                **result,
+                "retrieval_mode": os.environ.get("RETRIEVAL_MODE", "dense"),
+                "request_id": request_id,
+            },
+        )
     except (ContractError, ValueError, UnicodeError, TypeError):
         status_code = 503 if request_validated else 400
         error = "upstream_contract_error" if request_validated else "invalid_request"

@@ -3,7 +3,12 @@ import copy
 import pytest
 
 from support_assistant.contracts import ContractError
-from support_assistant.retrieval import BM25Retriever, DenseRetriever, build_dense_index
+from support_assistant.retrieval import (
+    BM25Retriever,
+    DenseRetriever,
+    build_bm25_index,
+    build_dense_index,
+)
 
 
 class FakeEmbedder:
@@ -19,6 +24,39 @@ def test_lexical_ranking_and_no_overlap(docs):
     assert retriever.retrieve("standard return approval")[0].document.id == "RETURNS"
     assert retriever.retrieve("zyzzzzzz") == []
     assert retriever.retrieve("the and a") == []
+
+
+def test_bm25_snapshot_round_trip_and_determinism(docs):
+    index = build_bm25_index(docs)
+    assert index == build_bm25_index(list(reversed(docs)))
+    assert "vectors" not in index and "embedding_model" not in index
+    assert BM25Retriever.from_index(index).retrieve("standard return approval") == (
+        BM25Retriever(docs).retrieve("standard return approval")
+    )
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("schema_version", True),
+        ("schema_version", 9),
+        ("retrieval_mode", "dense"),
+        ("corpus_sha256", "wrong"),
+        ("vectors", [[1.0]]),
+    ],
+)
+def test_invalid_bm25_snapshots_rejected(docs, key, value):
+    index = build_bm25_index(docs)
+    index[key] = value
+    with pytest.raises(ContractError):
+        BM25Retriever.from_index(index)
+
+
+def test_modified_bm25_policy_invalidates_digest(docs):
+    index = build_bm25_index(docs)
+    index["documents"][0]["text"] = "Different policy"
+    with pytest.raises(ContractError, match="digest"):
+        BM25Retriever.from_index(index)
 
 
 def test_dense_correct_ranking_and_digest(docs):

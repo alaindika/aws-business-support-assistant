@@ -32,6 +32,7 @@ of 3 to 1500 non-whitespace characters after trimming. The body limit is 8000 UT
   "evidence_check": "citation_membership_and_exact_quotes_only",
   "usage": {"model_id": "example-only", "input_tokens": 0, "output_tokens": 0},
   "latency_ms": 0,
+  "retrieval_mode": "bm25",
   "request_id": "illustrative-example"
 }
 ```
@@ -39,8 +40,10 @@ of 3 to 1500 non-whitespace characters after trimming. The body limit is 8000 UT
 status is answered or needs_review. For needs_review, citations is empty.
 decision_origin is model, output_validation or no_retrieval. Validation checks are structural,
 not a guarantee of correctness or claim support. Retrieval score is not a confidence level.
-usage counts generation tokens only; the query embedding call also consumes usage and must
-be accounted for separately. latency_ms measures in-process service work, not full HTTP
+retrieval_mode identifies the configured bm25 or dense path. BM25 is lexical retrieval,
+not vector search. usage counts generation tokens only; dense mode's query embedding call
+also consumes usage and must be accounted for separately. BM25 makes no embedding request.
+latency_ms measures in-process service work, not full HTTP
 round-trip time or all cold initialization. Caller timing is needed for end-to-end latency.
 
 ## Errors
