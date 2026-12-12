@@ -47,3 +47,22 @@ cfn-lint. The offline retrieval report was reproduced byte-for-byte. Named-profi
 SDK login and coding-agent troubleshooting instructions were added to the runbook. The
 application remains undeployed and generated-answer quality remains unmeasured.
 
+## Build verification, 2026-12-12
+
+Application commit c812e0550d61705adfbe6688d446c6d2e5ace5ae was checked again in the hosted
+Linux development environment. All 87 tests passed with 93.58% statement coverage. Ruff,
+source-template lint and built-template lint passed.
+
+SAM CLI 1.175.0, installed separately from the pinned test environment, successfully built
+the Python 3.12 arm64 function without a container. Its output directory was
+`.aws-sam/build`. An isolated Python process imported the application handler and boto3
+1.44.23 directly from that built function directory. No `.so` or `.pyd` extensions were
+present. With model calls disabled, one direct call to the built handler returned 503
+`live_usage_disabled`. This verifies packaging and the local disabled-call path; it is not
+an arm64 Lambda invocation or a deployed API authentication check.
+
+The owner's local AWS MCP report confirmed identity and model access, but the reduced
+Lambda quota still blocks deployment. An AWS Settings support case was submitted and
+observed Open. See [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). No application resources
+were deployed and no model requests were made during this build verification.
+

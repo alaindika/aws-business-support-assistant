@@ -31,6 +31,22 @@ secrets into chat. Prefer AWS CloudShell or temporary sign-in credentials to lon
   SAM's IAM changes before deploying. A fresh account's Lambda concurrency quota can block a
   reservation; investigate that quota rather than silently removing the limit.
 
+### Current quota blocker
+
+The selected project reported 10 total and 10 unreserved Lambda executions. The template
+reserves one execution. AWS requires at least 100 executions to remain unreserved, so this
+configuration cannot deploy with the current applied quota.
+
+A Service Quotas request for 101 was rejected because the API required a requested value
+greater than its standard default of 1,000. This was an input-validation rejection, not an
+approved or pending increase. Do not repeatedly submit 101 or request 1,001 just to pass
+that validation. An AWS Settings support case was submitted asking how to restore the
+standard quota or permit the one-execution reservation while retaining the Free Plan.
+The quota remains unresolved. Keep the reservation unchanged until AWS provides a solution.
+
+See [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md) for evidence, remaining work and the
+bounded continuation procedure. A successful build does not clear this cloud quota gate.
+
 ## 0. Named profile and local coding-agent setup
 
 Use the dedicated CLI profile `alain-aws-project`. An earlier session authenticated to a
@@ -66,6 +82,22 @@ diagnose that as failed AWS authentication. Stop repeated checks, record the act
 error, and restart the local agent in the project directory. Keep its normal sandbox enabled.
 An identity check in ordinary PowerShell can distinguish a local agent failure from an AWS
 credential error. Do not repeatedly sign in or change permissions to fix a failed file read.
+
+One observed local failure was `helper_sandbox_lock_failed` followed by
+`SetNamedSecurityInfoW sandbox dir failed: 5` for the coding agent's sandbox directory.
+This is a local Windows sandbox setup failure, separate from the working AWS MCP session.
+Do not disable the sandbox or broadly rewrite filesystem permissions to work around it.
+OpenAI documents a one-command MXC compatibility check for supported Windows devices:
+
+```powershell
+codex -c windows.sandbox=mxc sandbox --include-managed-config --permission-profile :workspace -- cmd.exe /d /c echo MXC_OK
+$LASTEXITCODE
+```
+
+Expected success is `MXC_OK` and exit code 0. This checks an alternative sandbox without
+changing the saved configuration. This check has not been run on the owner's Windows PC;
+device support and managed policy still apply. If it fails, preserve the exact error and
+use the documented native sandbox setup procedure instead of repeatedly attempting builds.
 
 ## 1. Local validation, no AWS usage
 
@@ -175,4 +207,7 @@ evidence can remain public while the chargeable endpoint is disabled.
 - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html
 - https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/setup-instructions/setup.md
 - https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://learn.chatgpt.com/docs/windows/windows-sandbox
 

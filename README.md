@@ -3,13 +3,14 @@
 An evidence-linked support API for a fictional supplier, with Python retrieval, Amazon
 Bedrock adapters, an IAM-authenticated serverless deployment template and auditable evaluation.
 
-**Status: locally tested; AWS deployment and live model evaluation are pending.**
-No live AWS calls have been made for the initial release. No claim of production usage,
+**Status: locally tested and SAM build verified; AWS deployment and live model evaluation are pending.**
+The application has not been deployed or invoked against live models. No claim of production usage,
 customer adoption, time saved or generated-answer accuracy is made.
 
 | Verified locally | Result |
 | --- | --- |
 | Automated tests | 87 passed; 93.58% statement coverage |
+| SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
 | AWS model quality and deployment | Pending; no live calls |
 
@@ -61,7 +62,7 @@ flowchart TD
     C --> J[CloudWatch: request ID and status only]
 ```
 
-The deployed path uses Titan Text Embeddings V2 and a configurable in-region Converse model.
+The intended AWS request path uses Titan Text Embeddings V2 and a configurable in-region Converse model.
 The template defaults to Amazon Nova Lite (`amazon.nova-lite-v1:0`), and live CLI commands
 default to Ohio (`us-east-2`). AWS documents direct in-region inference for Nova Lite in Ohio;
 Nova Micro requires cross-region inference there. Actual project access and credit coverage
@@ -103,6 +104,7 @@ See [API specification](docs/API.md) for examples and failure behavior.
 - [Architecture decisions](docs/ARCHITECTURE.md)
 - [Security and failure model](docs/SECURITY.md)
 - [AWS deployment and teardown](docs/DEPLOYMENT.md)
+- [Deployment status and continuation](docs/DEPLOYMENT_STATUS.md)
 - [Validation record](docs/VALIDATION.md)
 - [Interview walkthrough and truthful project wording](docs/INTERVIEW.md)
 - [Data provenance](data/README.md)
