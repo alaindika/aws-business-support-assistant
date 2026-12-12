@@ -66,3 +66,19 @@ Lambda quota still blocks deployment. An AWS Settings support case was submitted
 observed Open. See [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). No application resources
 were deployed and no model requests were made during this build verification.
 
+## Account-pool alternative, 2026-12-12
+
+The template now supports an explicit `ConcurrencyMode=account-pool` parameter. It removes
+the per-function reservation through a CloudFormation condition and `AWS::NoValue`, allowing
+a controlled demo to use the account's existing regional capacity. The default remains
+`reserved`. Account-pool has no per-function concurrency cap and is not a spending limit.
+
+All 88 tests passed with the same 93.58% application statement coverage (452/483), and Ruff,
+source-template lint, SAM build and built-template lint passed. A new offline SAM translation
+test checks that the conditional property survives translation, the model-call switch stays
+wired and the generated API route retains IAM authentication. No cloud change set has been
+executed and no live account-pool behavior or generated-answer quality has been measured.
+The earlier reservation-specific quota blocker is not a requirement to wait for AWS Support
+when choosing the explicit account-pool alternative. The cost, access and real-deployment
+verification steps still apply.
+

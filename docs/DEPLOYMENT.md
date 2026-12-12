@@ -8,7 +8,7 @@ point-in-time setup observations, not evidence of deployment or future credit av
 No application cloud resources have been created and no live model calls have been made.
 Instructions below remain an unexecuted runbook until a deployment record proves otherwise.
 
-Before any AWS call or resource creation, the owner must sign up or sign in securely, confirm
+Before resource creation or model usage, the owner must sign up or sign in securely, confirm
 the account plan, unused credit amount, expiration, region and service coverage. No automatic
 upgrade is authorized. Free credits are not a permanent free service. A budget alert is not a
 hard spending cap. If credit coverage cannot be established, stop at offline validation.
@@ -29,23 +29,44 @@ secrets into chat. Prefer AWS CloudShell or temporary sign-in credentials to lon
 - Verify actual model access and terms; do not assume Claude or Nova access from a model name.
 - Confirm permissions for CloudFormation, Lambda, API Gateway, S3, IAM and CloudWatch. Review
   SAM's IAM changes before deploying. A fresh account's Lambda concurrency quota can block a
-  reservation; investigate that quota rather than silently removing the limit.
+  reservation. Choose a documented concurrency mode before deploying; do not silently
+  remove the reservation or describe request throttling as a concurrency cap.
 
-### Current quota blocker
+### Concurrency modes and the reduced account quota
 
 The selected project reported 10 total and 10 unreserved Lambda executions. The template
 reserves one execution. AWS requires at least 100 executions to remain unreserved, so this
-configuration cannot deploy with the current applied quota.
+default configuration cannot deploy with the current applied quota. Lambda can still run
+without a per-function reservation using the account's shared unreserved pool.
 
 A Service Quotas request for 101 was rejected because the API required a requested value
 greater than its standard default of 1,000. This was an input-validation rejection, not an
 approved or pending increase. Do not repeatedly submit 101 or request 1,001 just to pass
 that validation. An AWS Settings support case was submitted asking how to restore the
 standard quota or permit the one-execution reservation while retaining the Free Plan.
-The quota remains unresolved. Keep the reservation unchanged until AWS provides a solution.
+The quota remains unresolved, but waiting for an increase is optional for a controlled demo.
+
+The `ConcurrencyMode` parameter provides an explicit choice:
+
+| Value | Behavior | Requirement and tradeoff |
+| --- | --- | --- |
+| `reserved` (default) | Reserves and caps the function at one execution | Account must have room for that reservation plus 100 unreserved executions |
+| `account-pool` | Omits `ReservedConcurrentExecutions` | Uses shared regional capacity with no per-function concurrency cap |
+
+For the new project with a reported quota of 10, select `ConcurrencyMode=account-pool` to
+remove this reservation-specific deployment blocker. This does not request a quota increase,
+provision capacity, upgrade the plan or bypass an AWS restriction. It intentionally gives up
+the one-execution cap. Recheck the account quota before live usage; the template does not
+enforce a maximum account quota of 10, and a later AWS increase can increase possible
+concurrency. Other functions share the same pool. An AWS Support quota approval is not a
+prerequisite for this mode.
+
+Keep IAM authentication, private S3, model calls disabled during deployment and sequential
+test requests. The gateway's throttling targets are best effort, not a hard concurrency or
+spending cap. Limit access to the demo operator and disable model calls after the session.
 
 See [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md) for evidence, remaining work and the
-bounded continuation procedure. A successful build does not clear this cloud quota gate.
+bounded continuation procedure. A successful build is not evidence of cloud deployment.
 
 ## 0. Named profile and local coding-agent setup
 
@@ -132,7 +153,9 @@ sam deploy --guided
 ```
 
 Use stack name support-assistant-demo, region us-east-2, GenerationModelId=amazon.nova-lite-v1:0,
-the actual index digest and ModelCallsEnabled=false. SAM may create an artifact bucket and
+the actual index digest and ModelCallsEnabled=false. For the reduced-quota project, explicitly
+set ConcurrencyMode=account-pool. The default reserved mode still requires sufficient quota.
+SAM may create an artifact bucket and
 IAM role. Review the change
 set and required capabilities; do not approve unknown resources. Do not enable public auth.
 No deploy workflow runs automatically in GitHub Actions.
@@ -144,9 +167,10 @@ at key index.json. Do not use a guessed bucket name. This upload consumes storag
 aws s3 cp artifacts/index.json s3://YOUR_STACK_OUTPUT_BUCKET/index.json
 ```
 
-The template uses private, encrypted, TLS-only S3; IAM auth; one concurrent Lambda execution;
-low request throttling targets; 7-day application log retention. These are controls, not
-guarantees of zero spend or complete abuse prevention.
+The template uses private, encrypted, TLS-only S3; IAM auth; an explicit concurrency mode;
+low request throttling targets; and 7-day application log retention. Only reserved mode
+caps the function at one execution. These are controls, not guarantees of zero spend or
+complete abuse prevention. Record the ConcurrencyMode stack output with the deployment evidence.
 
 ## 4. Enable, smoke-test and record evidence
 

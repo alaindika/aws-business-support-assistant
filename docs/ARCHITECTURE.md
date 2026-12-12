@@ -62,3 +62,20 @@ load test, RAG reranker, fine-tuning, automatic deployment or business ROI claim
 The existing Power Automate/SharePoint RFQ project is related portfolio work, not connected
 to this service yet. Add that integration only after the cloud request path is validated.
 
+## 9. Explicit concurrency choice for small accounts
+
+Reserved concurrency is a useful upper bound, but AWS requires 100 executions to remain
+unreserved. A new account with an applied quota of 10 cannot reserve even one execution.
+That restriction does not prohibit deploying an unreserved Lambda function.
+
+`ConcurrencyMode=reserved` remains the default and caps the function at one. The alternative
+`account-pool` omits that property through `AWS::NoValue`, allowing the function to share the
+regional quota. This mode has no per-function concurrency cap. The current account quota
+must be checked at deployment and before live tests, particularly if a quota request is
+later approved. Other functions can consume the same shared capacity.
+
+The demo retains IAM authentication, low best-effort API throttling, bounded input/output,
+timeouts and disabled model calls at initial deployment. Sequential evaluation limits the
+test client's own concurrency, not every possible authorized caller. These controls do not
+establish a hard spending cap. The selected mode is included in stack outputs for review.
+

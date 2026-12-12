@@ -1,14 +1,15 @@
 # Deployment status and continuation
 
-Updated 2026-12-12. Application source validated at commit
-`c812e0550d61705adfbe6688d446c6d2e5ace5ae`. Documentation added after that check does not
-change application code, model IDs or infrastructure settings.
+Updated 2026-12-12. This revision adds an explicit account-pool concurrency option and
+validates the SAM transform, infrastructure template and function build. Application runtime
+code and model IDs are unchanged from commit c812e0550d61705adfbe6688d446c6d2e5ace5ae.
 
 ## Evidence and limits
 
 | Item | Status | Evidence scope |
 | --- | --- | --- |
-| Automated tests | 87 passed, 93.58% statement coverage | Executed in the hosted Linux development environment |
+| Automated tests | 88 passed, 93.58% statement coverage | Executed in the hosted Linux development environment |
+| SAM translation | Passed; conditional concurrency, disabled-call wiring and IAM API auth retained | Offline transformation using a fictional artifact location, no AWS calls |
 | Ruff and source template lint | Passed | Executed in that environment |
 | SAM build | Passed with SAM CLI 1.175.0 and Python 3.12.16 | Python 3.12, arm64 target; no container required for this dependency set |
 | Built template lint | Passed | Linted `.aws-sam/build/template.yaml` |
@@ -17,7 +18,7 @@ change application code, model IDs or infrastructure settings.
 | Built handler with model calls disabled | Returned 503 `live_usage_disabled` | One local handler call, no AWS service or model request |
 | AWS identity and regional model access | Successful in the owner's local AWS MCP report | Report supplied by the owner; not independently executed in the hosted environment |
 | Free Plan | FREE, ACTIVE, US$100 remaining, expiry 2027-06-11 | Owner's local Free Tier API report; point-in-time account evidence |
-| Lambda concurrency | Blocked: applied quota 10 | Owner's local account-settings report |
+| Lambda concurrency | Quota 10 blocks reserved mode; account-pool option prepared | Owner's account-settings report plus offline template validation; account-pool not yet deployed |
 | Quota support request | Submitted and visibly Open in AWS Settings | Independently observed in the signed-in Settings browser; private case details omitted |
 | Owner's local coding-agent shell | Blocked by a Windows sandbox permission error | Local error supplied by the owner; not repaired by the hosted build |
 | Deployed application resources | Not created | No completed deployment or stack outputs |
@@ -29,10 +30,13 @@ There were no application AWS service calls during these local checks.
 
 ## Continue without repeating completed setup
 
-1. Read the existing support case. Do not open duplicates, repeatedly request 101, or ask
-   for more than the standard quota merely to satisfy API input validation. Recheck the
-   applied Lambda quota after AWS reports that it changed. The template's reservation of
-   one must leave the required 100 executions unreserved.
+1. Select `ConcurrencyMode=account-pool` for the controlled demonstration under the current
+   reduced account quota. An AWS quota increase is not required for an unreserved function.
+   This explicitly gives up the per-function cap of one; capacity is shared with other
+   regional functions. Recheck the applied quota before live usage, since an increase can
+   raise available concurrency. The default `reserved` mode still requires room for one
+   reserved plus 100 unreserved executions. Do not open duplicate support cases or repeatedly
+   request 101. The existing support request can be followed separately.
 2. Keep the Free Plan and US$0 out-of-pocket requirement. Before live usage, verify current
    credits and eligibility of the selected services and model usage. An unsupported billing
    API is a retrieval limitation, not proof that credits are absent. Do not activate a paid
@@ -45,9 +49,10 @@ There were no application AWS service calls during these local checks.
    [DEPLOYMENT.md](DEPLOYMENT.md), or use an authorized execution environment that already
    has the correct temporary AWS session. A hosted build does not transfer the owner's
    local credentials or repair Windows permissions.
-5. After the quota and cost gates pass, follow the runbook: build the real 20-document Titan
+5. After selecting the concurrency mode and passing the cost gate, follow the runbook:
+   build the real 20-document Titan
    index, record its exact SHA256, and prepare the `support-assistant-demo` change set with
-   model calls disabled. Never substitute a fixture index or a placeholder digest to claim
+   `ConcurrencyMode=account-pool` and model calls disabled. Never substitute a fixture index or a placeholder digest to claim
    a live integration. Inspect the change set for only the documented demo resources and
    scoped role policies before executing it.
 6. Upload the exact index to the private bucket from stack outputs. Enable model calls only

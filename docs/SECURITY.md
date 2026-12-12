@@ -6,6 +6,7 @@ This is a small demonstration, not a production security assessment.
 | --- | --- | --- |
 | Anonymous model usage | IAM-authenticated gateway route | Live IAM negative tests are pending |
 | Unexpected service spend | Live CLI opt-in; model calls disabled in template | Budgets/throttling are not guaranteed billing caps |
+| Concurrent requests | Default one-execution reservation; explicit account-pool alternative | Account-pool has no per-function cap; IAM and gateway throttles do not replace that cap |
 | Public source storage | S3 public-access block, encryption, TLS-only bucket policy | Account permissions still require review |
 | Broad application privileges | Read one index object; invoke configured foundation models | SAM default logging role also grants logging permissions |
 | Index corruption | Full-object SHA256 plus corpus/model/dimension checks | Authorized operator can still publish a bad policy |
@@ -27,4 +28,10 @@ credentials into a frontend. This release contains no automatic cloud deployment
 Before enabling the endpoint, confirm US$0 authorization can be respected by the actual
 account plan and credits. If that cannot be confirmed, leave cloud calls disabled and use
 the offline source browser and tests. Never upgrade a plan without the owner's decision.
+
+For a controlled demo in a new account, `ConcurrencyMode=account-pool` can avoid the quota
+requirement imposed by a one-execution reservation. This is an explicit tradeoff, not the
+same concurrency guarantee. Confirm current regional limits, send requests sequentially,
+restrict the caller to the operator and switch model calls off after the session. A later
+account quota increase also increases the capacity available to an unreserved function.
 

@@ -1,5 +1,8 @@
+from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 
+from samtranslator.translator.transform import transform
 from samtranslator.yaml_helper import yaml_parse
 
 
@@ -10,7 +13,10 @@ def test_template_has_auth_scoped_resources_and_disabled_live_calls():
     assert auth == {"EnableIamAuthorizer": True, "DefaultAuthorizer": "AWS_IAM"}
     assert template["Parameters"]["ModelCallsEnabled"]["Default"] == "false"
     function = resources["SupportFunction"]["Properties"]
-    assert function["ReservedConcurrentExecutions"] == 1
+    assert template["Parameters"]["ConcurrencyMode"]["Default"] == "reserved"
+    assert function["ReservedConcurrentExecutions"] == {
+        "Fn::If": ["ReserveOneExecution", 1, {"Ref": "AWS::NoValue"}]
+    }
     assert function["Timeout"] < 30
     statements = function["Policies"][0]["Statement"]
     assert statements[0]["Action"] == "s3:GetObject"
@@ -18,3 +24,34 @@ def test_template_has_auth_scoped_resources_and_disabled_live_calls():
     assert "*" not in str(statements)
     blocks = resources["IndexBucket"]["Properties"]["PublicAccessBlockConfiguration"]
     assert all(blocks.values())
+
+
+def test_sam_transform_preserves_auth_and_explicit_concurrency_choice():
+    template = yaml_parse(Path("template.yaml").read_text())
+    template["Resources"]["SupportFunction"]["Properties"]["CodeUri"] = (
+        "s3://fictional-build-bucket/function.zip"
+    )
+    translated = transform(
+        deepcopy(template),
+        {"ConcurrencyMode": "account-pool", "IndexSha256": "a" * 64},
+        SimpleNamespace(
+            load=lambda: {
+                "AWSLambdaBasicExecutionRole": (
+                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+                )
+            }
+        ),
+    )
+    function = translated["Resources"]["SupportFunction"]["Properties"]
+    assert translated["Conditions"]["ReserveOneExecution"] == {
+        "Fn::Equals": [{"Ref": "ConcurrencyMode"}, "reserved"]
+    }
+    assert function["ReservedConcurrentExecutions"] == {
+        "Fn::If": ["ReserveOneExecution", 1, {"Ref": "AWS::NoValue"}]
+    }
+    assert function["Environment"]["Variables"]["MODEL_CALLS_ENABLED"] == {
+        "Ref": "ModelCallsEnabled"
+    }
+    assert "ProvisionedConcurrencyConfig" not in function
+    api = translated["Resources"]["SupportApi"]["Properties"]["Body"]
+    assert api["paths"]["/ask"]["post"]["security"] == [{"AWS_IAM": []}]

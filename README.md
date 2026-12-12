@@ -9,7 +9,7 @@ customer adoption, time saved or generated-answer accuracy is made.
 
 | Verified locally | Result |
 | --- | --- |
-| Automated tests | 87 passed; 93.58% statement coverage |
+| Automated tests | 88 passed; 93.58% statement coverage |
 | SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
 | AWS model quality and deployment | Pending; no live calls |
@@ -77,6 +77,8 @@ The local retrieval baseline uses BM25 and no embeddings or model calls.
 - Bounded input/output sizes, generic upstream errors and redacted application logs.
 - Bedrock Converse, Titan embedding and S3 adapter-contract tests using botocore Stubber.
 - SAM infrastructure, scoped Bedrock/S3 permissions, private encrypted storage and IAM API access.
+- Explicit concurrency modes: one-execution reservation by default, or shared account capacity
+  for a controlled demo in a reduced-quota account. The latter has no per-function cap.
 - Reproducible lexical evaluation and a blank human-review sheet for later live outputs.
 - CI configuration for tests, lint, infrastructure lint and baseline reproducibility.
 
