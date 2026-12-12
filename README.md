@@ -62,7 +62,10 @@ flowchart TD
 ```
 
 The deployed path uses Titan Text Embeddings V2 and a configurable in-region Converse model.
-The initial template defaults to Amazon Nova Micro, subject to actual account/region access.
+The template defaults to Amazon Nova Lite (`amazon.nova-lite-v1:0`), and live CLI commands
+default to Ohio (`us-east-2`). AWS documents direct in-region inference for Nova Lite in Ohio;
+Nova Micro requires cross-region inference there. Actual project access and credit coverage
+must still be checked. No live Nova Lite results have been measured.
 The local retrieval baseline uses BM25 and no embeddings or model calls.
 
 ## What is implemented

@@ -2,9 +2,11 @@
 
 ## Release status and cost gate
 
-The owner authorized **US$0 out of pocket**. No account exists yet for this project.
-No cloud resources have been created and no live model calls have been made in the initial
-release. Instructions below are an unexecuted runbook until a deployment record proves otherwise.
+The owner authorized **US$0 out of pocket**. An Ohio project was verified in AWS Settings
+on 2026-12-12: Free plan, US$100 remaining credits, expiry 2027-06-11, US$0 due. These are
+point-in-time setup observations, not evidence of deployment or future credit availability.
+No application cloud resources have been created and no live model calls have been made.
+Instructions below remain an unexecuted runbook until a deployment record proves otherwise.
 
 Before any AWS call or resource creation, the owner must sign up or sign in securely, confirm
 the account plan, unused credit amount, expiration, region and service coverage. No automatic
@@ -18,13 +20,52 @@ secrets into chat. Prefer AWS CloudShell or temporary sign-in credentials to lon
 ## Prerequisites
 
 - Python 3.12, AWS CLI, AWS SAM CLI and a verified AWS session.
-- One region where both models are available to the account without unsupported cross-region
-  inference. Defaults are illustrative until checked: us-east-1, amazon.nova-micro-v1:0,
-  amazon.titan-embed-text-v2:0 with 256 dimensions.
+- One region where both models are available to the project without unsupported cross-region
+  inference. The selected region is us-east-2 (Ohio). Defaults are amazon.nova-lite-v1:0
+  and amazon.titan-embed-text-v2:0 with 256 dimensions. AWS documents direct in-region Nova
+  Lite support in Ohio. Nova Micro is not a suitable direct model ID in Ohio because it
+  requires cross-region inference there. Do not use a `us.` inference profile as a workaround
+  for the new experience's region restrictions.
 - Verify actual model access and terms; do not assume Claude or Nova access from a model name.
 - Confirm permissions for CloudFormation, Lambda, API Gateway, S3, IAM and CloudWatch. Review
   SAM's IAM changes before deploying. A fresh account's Lambda concurrency quota can block a
   reservation; investigate that quota rather than silently removing the limit.
+
+## 0. Named profile and local coding-agent setup
+
+Use the dedicated CLI profile `alain-aws-project`. An earlier session authenticated to a
+different AWS account. Compare the full identity with the selected project's account ID in
+AWS Settings, rather than treating any successful login as the correct project. Keep the
+actual account ID and credentials out of shared source and screenshots.
+
+```powershell
+$env:AWS_PROFILE = "alain-aws-project"
+$env:AWS_DEFAULT_REGION = "us-east-2"
+aws sts get-caller-identity --profile alain-aws-project --region us-east-2 --no-cli-pager
+aws configure get region --profile alain-aws-project
+```
+
+These environment variables also select the profile for Python SDK and SAM commands in
+that terminal. In Bash, use `export AWS_PROFILE=alain-aws-project` and
+`export AWS_DEFAULT_REGION=us-east-2`. Check that no older explicit credential environment
+variables override the intended profile; never print their values. When using `aws login`
+credentials with the local Python SDK, install the CRT extra into the project virtual
+environment: `python -m pip install "boto3[crt]==1.44.23"`. AWS documents console-login
+credentials as a feature that requires this extra. Lambda's role credentials do not require
+that local-login dependency. Actual local SDK sign-in remains an integration check.
+
+Agent Toolkit setup is optional for deployment. If used, it installs local coding-agent
+skills and configures MCP; it does not connect a separate browser chat to the local machine.
+Its setup service uses us-east-1 even though application resources must stay in us-east-2.
+Follow the official setup instructions, preserve existing agent configuration, explicitly
+pass the named profile to the generated MCP server, and verify its operations region.
+Automatic-update hooks are separate from MCP and need not be trusted to continue.
+
+If a local agent cannot run even a file read or a command such as `Get-Location`, do not
+diagnose that as failed AWS authentication. Stop repeated checks, record the actual execution
+error, and restart the local agent in the project directory. Keep its normal sandbox enabled.
+An identity check in ordinary PowerShell can distinguish a local agent failure from an AWS
+credential error. Do not repeatedly sign in or change permissions to fix a failed file read.
 
 ## 1. Local validation, no AWS usage
 
@@ -42,7 +83,7 @@ After the cost/access gate is satisfied, building the index makes one embedding 
 of the 20 documents. This is real provider usage. Do not run merely to test the CLI.
 
 ```bash
-python -m support_assistant build-index --allow-aws --region us-east-1 \
+python -m support_assistant build-index --allow-aws --region us-east-2 \
   --output artifacts/index.json
 python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('artifacts/index.json').read_bytes()).hexdigest())"
 ```
@@ -58,8 +99,9 @@ sam build
 sam deploy --guided
 ```
 
-Use stack name support-assistant-demo, the verified region, the actual index digest and
-ModelCallsEnabled=false. SAM may create an artifact bucket and IAM role. Review the change
+Use stack name support-assistant-demo, region us-east-2, GenerationModelId=amazon.nova-lite-v1:0,
+the actual index digest and ModelCallsEnabled=false. SAM may create an artifact bucket and
+IAM role. Review the change
 set and required capabilities; do not approve unknown resources. Do not enable public auth.
 No deploy workflow runs automatically in GitHub Actions.
 
@@ -86,7 +128,7 @@ standard AWS credential provider chain. Its --endpoint must be the exact ApiEndp
 
 ```bash
 python -m support_assistant evaluate-live --split dev --repeats 1 --allow-aws \
-  --region us-east-1 --endpoint https://YOUR_API.execute-api.us-east-1.amazonaws.com/ask \
+  --region us-east-2 --endpoint https://YOUR_API.execute-api.us-east-2.amazonaws.com/ask \
   --output deployment-evidence/dev-run.jsonl
 ```
 
@@ -99,7 +141,7 @@ Two full test runs issue 58 requests, each with a query embedding and generation
 
 ```bash
 python -m support_assistant evaluate-live --split test --repeats 2 --allow-aws \
-  --region us-east-1 --endpoint https://YOUR_API.execute-api.us-east-1.amazonaws.com/ask \
+  --region us-east-2 --endpoint https://YOUR_API.execute-api.us-east-2.amazonaws.com/ask \
   --output deployment-evidence/test-run.jsonl
 python -m support_assistant review-sheet --output deployment-evidence/human-review.csv
 ```
@@ -121,7 +163,7 @@ usage and net bill after credits. Never infer a completed deployment from templa
 Redeploy before a controlled interview demonstration if needed. The repository and recorded
 evidence can remain public while the chargeable endpoint is disabled.
 
-## Official references, checked 2026-12-11
+## Official references, checked 2026-12-12
 
 - https://aws.amazon.com/free/free-tier-faqs/
 - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
@@ -129,4 +171,8 @@ evidence can remain public while the chargeable endpoint is disabled.
 - https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html
 - https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-titan-embed-text.html
 - https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-throttling.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html
+- https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/setup-instructions/setup.md
+- https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html
 

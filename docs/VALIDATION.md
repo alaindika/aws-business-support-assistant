@@ -35,3 +35,15 @@ cloud generation results or business outcomes were fabricated. Test fixtures are
 adapter responses, not evidence of LLM performance. results/coverage.json records the local
 coverage calculation; tests can generate a fresh report without changing the baseline.
 
+## Ohio compatibility update, 2026-12-12
+
+The SAM generation-model default changed from Nova Micro to Nova Lite, and the live CLI
+default changed from us-east-1 to us-east-2. AWS's model cards document direct in-region Nova
+Lite support in Ohio and no direct in-region Nova Micro support there. This is a documented
+compatibility correction, not a successful live integration test.
+
+The updated code passed all 87 tests with 93.58% statement coverage (452/483), Ruff and
+cfn-lint. The offline retrieval report was reproduced byte-for-byte. Named-profile, local
+SDK login and coding-agent troubleshooting instructions were added to the runbook. The
+application remains undeployed and generated-answer quality remains unmeasured.
+

@@ -67,7 +67,7 @@ def main() -> None:
                 action="store_true",
                 help="Only after verifying account, credits and service coverage",
             )
-            item.add_argument("--region", default="us-east-1")
+            item.add_argument("--region", default="us-east-2")
         if command == "evaluate-live":
             item.add_argument("--endpoint", required=True)
             item.add_argument("--repeats", type=int, choices=[1, 2], default=1)

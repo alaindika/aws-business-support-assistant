@@ -4,7 +4,7 @@ Description: Fictional business support demo. Model calls disabled until credits
 Parameters:
   GenerationModelId:
     Type: String
-    Default: amazon.nova-micro-v1:0
+    Default: amazon.nova-lite-v1:0
     Description: Confirm in-region account access before enabling. Not a cross-region profile.
     AllowedPattern: '[a-z0-9][a-z0-9.:-]+'
   EmbeddingModelId:
