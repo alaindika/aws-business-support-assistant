@@ -82,3 +82,16 @@ The earlier reservation-specific quota blocker is not a requirement to wait for 
 when choosing the explicit account-pool alternative. The cost, access and real-deployment
 verification steps still apply.
 
+## Windows setup helper
+
+`scripts/setup-windows.ps1` was added to prepare the checkout's Python and SAM environments
+outside a coding-agent sandbox that cannot clone the repository or reach GitHub. It uses
+existing Git, uv and AWS CLI installations, preserves user configuration, and starts an
+optional Codex deployment session with MXC and command network access. The setup stage
+performs local validation and packaging, not application AWS calls.
+
+CI parses the script using Windows PowerShell. This is a syntax check, not execution of
+the setup, proof of working Windows networking or evidence of deployment. The application
+test count remains 88. The script's embedded Python checks were also parsed locally.
+`.gitattributes` keeps text checkouts in LF form for cross-platform manifest verification.
+

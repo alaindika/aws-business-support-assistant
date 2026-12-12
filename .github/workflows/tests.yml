@@ -23,4 +23,22 @@ jobs:
       - run: cfn-lint template.yaml
       - run: python -m support_assistant evaluate-retrieval --output /tmp/retrieval.json
       - run: diff results/offline_bm25.json /tmp/retrieval.json
+  windows-setup-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Parse setup script with Windows PowerShell
+        shell: powershell
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          $scriptPath = (Resolve-Path scripts/setup-windows.ps1).Path
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $scriptPath, [ref]$tokens, [ref]$parseErrors
+          )
+          if ($parseErrors.Count -gt 0) {
+            $parseErrors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host 'Windows PowerShell syntax check passed. Setup was not executed.'
 

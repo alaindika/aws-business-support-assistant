@@ -20,13 +20,26 @@ code and model IDs are unchanged from commit c812e0550d61705adfbe6688d446c6d2e5a
 | Free Plan | FREE, ACTIVE, US$100 remaining, expiry 2027-06-11 | Owner's local Free Tier API report; point-in-time account evidence |
 | Lambda concurrency | Quota 10 blocks reserved mode; account-pool option prepared | Owner's account-settings report plus offline template validation; account-pool not yet deployed |
 | Quota support request | Submitted and visibly Open in AWS Settings | Independently observed in the signed-in Settings browser; private case details omitted |
-| Owner's local coding-agent shell | Blocked by a Windows sandbox permission error | Local error supplied by the owner; not repaired by the hosted build |
+| Owner's local coding-agent shell | MXC starts; repository, network and tool preparation remain pending | Owner's reports; ordinary-PowerShell setup helper not yet run there |
 | Deployed application resources | Not created | No completed deployment or stack outputs |
 | Live generated answers, latency and cost | Not measured | No live model requests or cloud evaluation runs |
 
 Installing build tools and downloading dependencies are separate from using AWS services.
 SAM telemetry and EC2 credential metadata discovery were disabled for the hosted build.
 There were no application AWS service calls during these local checks.
+
+### Windows preparation update
+
+The owner subsequently reported `MXC_OK` with exit code 0. Local command startup therefore
+works with MXC, but the next local-agent run reported protected Git metadata, no GitHub
+name resolution inside the sandbox, Python 3.11 and no SAM CLI. Those are separate from
+AWS identity and model access, which remained successful in the supplied report.
+
+`scripts/setup-windows.ps1` prepares tools and performs the local build in ordinary
+PowerShell, then optionally opens MXC with workspace-write and session network access.
+It does not perform AWS deployment itself. Windows PowerShell syntax is checked separately
+in CI; this does not establish successful execution of the full setup on the owner's PC.
+See the Windows preparation section of [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Continue without repeating completed setup
 

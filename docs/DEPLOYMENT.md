@@ -122,6 +122,38 @@ use the documented native sandbox setup procedure instead of repeatedly attempti
 
 ## 1. Local validation, no AWS usage
 
+### Windows preparation outside the coding-agent sandbox
+
+If MXC starts successfully but repository cloning fails with protected `.git` paths or a
+GitHub resolution error inside the sandbox, prepare the checkout and tools in ordinary
+PowerShell first. These errors do not establish that ordinary Windows networking is broken.
+Workspace-write can protect Git metadata and keep command networking disabled by default.
+
+The repository provides `scripts/setup-windows.ps1`. Run it from an actual Git clone in
+ordinary PowerShell, passing the expected project account ID locally. It installs Python
+3.12 through the existing uv command, uses a seeded project virtual environment, installs
+the pinned test dependencies and local-login CRT extra, installs SAM CLI 1.175.0 into an
+isolated `build-tools/sam` environment, then runs offline checks and `sam build`.
+It does not create AWS resources, invoke models, change Windows ACLs or replace user config.
+Existing environments with an incompatible Python version are preserved and reported.
+Committed text uses LF checkout endings through `.gitattributes`, so the source manifest
+can be checked on Windows without changing the user's global Git line-ending settings.
+
+The optional `-StartCodex` switch then launches Codex using MXC, workspace-write, command
+network access and on-request approvals for that session. Outbound network access is needed
+for package downloads and AWS operations; this switch does not add a domain allowlist.
+It leaves the filesystem sandbox enabled and does not change the saved MCP configuration
+or trust update hooks. Machine-managed requirements still take precedence.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\setup-windows.ps1 -ExpectedAccount YOUR_12_DIGIT_PROJECT_ACCOUNT -StartCodex
+```
+
+The execution policy above applies to the new PowerShell process, not a permanent user or
+machine setting. The expected account ID is supplied locally and is not stored in source.
+The setup script is intended for Windows PowerShell 5.1. It has not yet been executed on the
+owner's Windows PC; Linux build/test evidence does not establish Windows setup success.
+
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pip install --no-deps -e .
@@ -234,4 +266,7 @@ evidence can remain public while the chargeable endpoint is disabled.
 - https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
 - https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
 - https://learn.chatgpt.com/docs/windows/windows-sandbox
+- https://learn.chatgpt.com/docs/agent-approvals-security
+- https://learn.chatgpt.com/docs/config-file/config-advanced
+- https://docs.astral.sh/uv/guides/tools/
 
