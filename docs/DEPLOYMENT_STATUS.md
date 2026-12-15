@@ -30,6 +30,18 @@ and credit coverage before granting invocation permission or enabling generation
 See [the deployed configuration](DEPLOYMENT.md) before updating or removing resources.
 Private identifiers, URLs, request records and account-specific policies stay outside Git.
 
+### Release scope
+
+The deployment checkout passed **99 tests**. Its Lambda ZIP matched the live function
+code digest. No redeployment was performed for release reconciliation. The current
+source passed 105 core tests and 13 separate MCP tests on Windows. The MCP workflow
+runs on Linux and Windows, including one stdio test covering 37 scripted scenarios. The MCP extension
+is outside the deployed Lambda package. Scenario counts are separate from test counts.
+
+The default stage is managed outside CloudFormation. Stack status does not establish
+stage health. Follow [the stage procedure](DEPLOYMENT.md#manage-the-separate-http-api-stage)
+for independent checks, updates and removal. Generation remains disabled.
+
 ## Historical record before deployment
 
 The original setup observations and continuation checklist below predate this deployment.
@@ -63,7 +75,8 @@ choice. Live answer generation still depends on usable applied Nova Lite capacit
 | Local credential comparison | Project and SAM Python both used login and the same expected principal | Owner's read-only report; STS success does not validate delegated resource provisioning |
 | Application stack | Does not exist | No completed application deployment, index upload or API smoke test |
 | S3-only execution-role recovery candidate | Prepared offline, not applied or AWS-validated | See ARTIFACT_ROLE_RECOVERY.md; not a proven fix and not an application execution role |
-| Live generated answers, latency and cost | Not measured | No successful generation or cloud evaluation run; rejected-request cost unverified |
+| Local MCP extension | 13 tests and 37 scripted stdio scenarios passed; Inspector CLI list/read passed | No Claude, model routing or AWS requests; see MCP.md |
+| Live generated answers, inference latency and cost | Not measured | No successful generation or cloud evaluation run; rejected-request cost unverified |
 
 Installing build tools and downloading dependencies are separate from using AWS services.
 SAM telemetry and EC2 credential metadata discovery were disabled for the hosted build.

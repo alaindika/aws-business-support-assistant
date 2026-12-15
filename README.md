@@ -9,7 +9,8 @@ with `live_usage_disabled`. See [deployment evidence and limits](docs/DEPLOYMENT
 
 | Verification | Result |
 | --- | --- |
-| Automated tests | 105 passed; 94.71% statement coverage |
+| Current core tests (deployment checkout passed 99) | 105 passed; 94.71% application statement coverage |
+| Optional local MCP | Three stdio tools; 37 scripted protocol scenarios, no LLM routing claim |
 | SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
 | Live answer quality | Unmeasured. No model was invoked during deployment. |
@@ -119,3 +120,13 @@ See [API specification](docs/API.md) for examples and failure behavior.
 This project was developed with AI assistance. Review the implementation, run it and be able
 to explain the tradeoffs before representing it in an interview. The published artifacts
 distinguish executed checks from planned cloud work.
+
+
+## Local MCP extension
+
+[Run and inspect the local policy tools](docs/MCP.md): BM25 search, allowlisted policy
+lookup and a preview-first, idempotent SQLite review queue. The official MCP SDK client
+executes 37 scripted scenarios over real stdio; MCP Inspector CLI independently listed the
+three tools and read a policy. Tool timings are local measurements, not inference latency.
+The extension does not use Claude, invoke AWS, select tools autonomously or notify staff.
+It is optional and separate from the Lambda package and deployment dependencies.

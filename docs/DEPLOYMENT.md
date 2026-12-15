@@ -32,6 +32,86 @@ For teardown, account for the separately managed stage, runtime and execution ro
 artifact bucket and packages. Verify ownership and stack dependencies before removal.
 Preserve unrelated resources and historical failed stacks.
 
+## Manage the separate HTTP API stage
+
+**Stack status and CloudFormation drift checks do not cover the $default stage.**
+The stack owns the HTTP API. The stage was created directly and can change or disappear
+independently. Never create another stage to work around a mismatch. Use the project
+Python with boto3. In a private operator session set AWS_PROFILE, EXPECTED_ACCOUNT
+and EXPECTED_API_ID from the approved deployment record. Do not derive the expected
+values from the live response under review. Run the following setup in one Python
+session before any operation. It makes read-only requests.
+
+```python
+import os
+import boto3
+
+def require(ok):
+    if not ok:
+        raise RuntimeError("Unexpected deployment state. Stop and review.")
+
+region = "us-east-2"
+session = boto3.Session(profile_name=os.environ["AWS_PROFILE"], region_name=region)
+account = session.client("sts").get_caller_identity()["Account"]
+require(account == os.environ["EXPECTED_ACCOUNT"])
+cfn = session.client("cloudformation")
+stack = cfn.describe_stacks(StackName="support-assistant-demo")["Stacks"][0]
+require(stack["StackStatus"] in {"CREATE_COMPLETE", "UPDATE_COMPLETE"})
+out = {x["OutputKey"]: x["OutputValue"] for x in stack["Outputs"]}
+api = out["ApiId"]
+require(api == os.environ["EXPECTED_API_ID"])
+require(out["ApiEndpoint"] == f"https://{api}.execute-api.{region}.amazonaws.com/ask")
+require(out["ModelCallsEnabled"] == "false")
+gw = session.client("apigatewayv2")
+require(gw.get_api(ApiId=api)["ProtocolType"] == "HTTP")
+routes = gw.get_routes(ApiId=api)
+require(len(routes["Items"]) == 1 and not routes.get("NextToken"))
+route = routes["Items"][0]
+require(route["RouteKey"] == "POST /ask" and route["AuthorizationType"] == "AWS_IAM")
+target = {"ApiId": api, "StageName": "$default"}
+before = gw.get_stage(**target)
+require(before["StageName"] == "$default" and not before.get("RouteSettings"))
+settings = dict(ThrottlingBurstLimit=2, ThrottlingRateLimit=1.0, DetailedMetricsEnabled=False)
+
+def verify_stage():
+    current = gw.get_stage(**target)
+    require(current["AutoDeploy"] and not current.get("RouteSettings"))
+    require(all(current["DefaultRouteSettings"].get(k) == v for k, v in settings.items()))
+    deployment = gw.get_deployment(ApiId=api, DeploymentId=current["DeploymentId"])
+    require(deployment["DeploymentStatus"] == "DEPLOYED")
+    print("Default stage verified")
+
+verify_stage()
+```
+
+**Update only under separate authorization.** Review the private before-state and
+pending API changes first. Auto-deploy can publish them. If only the default settings
+need restoring, repeat the identity and target checks above, then use this block
+instead of the final verification call. Stop on unexpected overrides or ownership
+changes. This does not replace routes or modify another stage.
+
+```python
+gw.update_stage(**target, AutoDeploy=True, DefaultRouteSettings=settings)
+verify_stage()
+```
+
+**Teardown only under separate authorization.** Before deleting the parent stack,
+repeat setup and verification. Confirm no other stages or external dependents would
+be affected by deleting the parent API. Remove only this API's literal default stage.
+Only a not-found response for that stage confirms removal. Stop on any other error.
+
+```python
+stages = gw.get_stages(ApiId=api)
+require(not stages.get("NextToken") and [s["StageName"] for s in stages["Items"]] == ["$default"])
+gw.delete_stage(**target)
+try:
+    gw.get_stage(**target)
+except gw.exceptions.NotFoundException:
+    print("Default stage removed")
+else:
+    raise RuntimeError("Stage still present. Stop before deleting the stack.")
+```
+
 ## Cost gate
 
 Before resource creation or model usage, the owner must sign up or sign in securely, confirm
@@ -318,7 +398,7 @@ usage and net bill after credits. Never infer a completed deployment from templa
 1. Set ModelCallsEnabled=false, or remove the API to stop new authenticated calls.
 2. Record evidence needed for the demo and review it for secrets before publishing.
 3. Empty the specific project IndexBucketName bucket. It contains only this demo index.
-4. Run sam delete for the exact support-assistant-demo stack and verified region.
+4. Complete the separate stage teardown above before deleting the parent API. Run sam delete for the exact support-assistant-demo stack and verified region.
 5. Inspect remaining SAM artifact buckets, logs and other project resources. SAM-managed build
    artifacts can outlive the application stack; delete only identified project artifacts.
 6. Check Billing/Cost Explorer after reporting delays and again later for residual usage.

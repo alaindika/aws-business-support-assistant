@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 
 import pytest
 
@@ -66,7 +67,19 @@ def test_public_output_or_symlink_escape_rejected(private_output):
     with pytest.raises(ValueError):
         helper.prepare("123456789012", "support-assistant-demo-test", outside)
     private_output.parent.mkdir()
-    private_output.symlink_to(outside, target_is_directory=True)
+    try:
+        private_output.symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        if sys.platform != "win32" or exc.winerror != 1314:
+            raise
+        # Exercise a real directory redirect without Windows symlink privileges.
+        import _winapi
+
+        outside.mkdir()
+        _winapi.CreateJunction(str(outside), str(private_output))
+        private_output = private_output / "candidate"
+        outside = outside / "candidate"
+        assert private_output.resolve() == outside.resolve()
     with pytest.raises(ValueError):
         helper.prepare("123456789012", "support-assistant-demo-test", private_output)
     assert not outside.exists()

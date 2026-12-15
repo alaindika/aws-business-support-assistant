@@ -46,3 +46,17 @@ jobs:
           }
           Write-Host 'Windows PowerShell syntax check passed. Setup was not executed.'
 
+
+  local-mcp:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-mcp.txt
+      - run: python -m pip install --no-deps -e .
+      - run: python -m pytest -q mcp_tests
