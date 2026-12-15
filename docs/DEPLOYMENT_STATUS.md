@@ -1,6 +1,6 @@
 # Deployment status and continuation
 
-Updated 2026-12-12. This revision adds an explicit BM25 deployment mode that does not call
+Updated 2026-12-15. This revision adds an explicit BM25 deployment mode that does not call
 Titan. It retains dense retrieval as a separate option and the account-pool concurrency
 choice. Live answer generation still depends on usable applied Nova Lite capacity.
 
@@ -8,7 +8,7 @@ choice. Live answer generation still depends on usable applied Nova Lite capacit
 
 | Item | Status | Evidence scope |
 | --- | --- | --- |
-| Automated tests | 99 passed, 94.71% statement coverage | Executed in the hosted Linux development environment |
+| Automated tests | 105 passed, 94.71% statement coverage | Executed in the hosted Linux development environment |
 | SAM translation | Passed; conditional concurrency, disabled-call wiring and IAM API auth retained | Offline transformation using a fictional artifact location, no AWS calls |
 | Ruff and source template lint | Passed | Executed in that environment |
 | SAM build | Passed with SAM CLI 1.175.0 and Python 3.12.16 | Python 3.12, arm64 target; no container required for this dependency set |
@@ -18,13 +18,16 @@ choice. Live answer generation still depends on usable applied Nova Lite capacit
 | Built handler with model calls disabled | Returned 503 `live_usage_disabled` | One local handler call, no AWS service or model request |
 | AWS identity and regional model access | Successful in the owner's local AWS MCP report | Report supplied by the owner; not independently executed in the hosted environment |
 | Titan index creation | ThrottlingException; applied on-demand RPM reported as zero | Owner's private local attempt and quota report; no successful embeddings recorded |
-| BM25 alternative | Implemented and locally tested using the actual 20 policy sections | No embedding request or fabricated vector artifact |
-| Nova Lite inference quota | Not yet established here | Authorization alone does not establish nonzero applied capacity |
+| BM25 snapshot | Built from the actual 20 policy sections; owner reported matching local snapshot | Exact byte hash below; no embeddings or vector experiment |
+| Nova Lite inference quota | Owner reports applied daily quota L-45E0AD92 = 0 | Model-specific, regional daily input/output allowance across invocation APIs; direct RPM/TPM entries absent, values unverified |
 | Free Plan | FREE, ACTIVE, US$100 remaining, expiry 2027-06-11 | Owner's local Free Tier API report; point-in-time account evidence |
 | Lambda concurrency | Quota 10 blocks reserved mode; account-pool option prepared | Owner's account-settings report plus offline template validation; account-pool not yet deployed |
 | Quota support request | Submitted and visibly Open in AWS Settings | Independently observed in the signed-in Settings browser; private case details omitted |
-| Owner's local coding-agent shell | MXC starts; repository, network and tool preparation remain pending | Owner's reports; ordinary-PowerShell setup helper not yet run there |
-| Deployed application resources | Not created | No completed deployment or stack outputs |
+| Owner's Windows build environment | Python 3.12, pinned environment, SAM 1.175.0, offline tests and build prepared | Owner's local report; do not reinstall or re-clone as a token-error remedy |
+| Artifact provisioning attempts | Managed SAM placeholder REVIEW_IN_PROGRESS; dedicated artifact stack ROLLBACK_COMPLETE | Owner reports invalid-security-token errors; neither stack had an execution RoleARN |
+| Local credential comparison | Project and SAM Python both used login and the same expected principal | Owner's read-only report; STS success does not validate delegated resource provisioning |
+| Application stack | Does not exist | No completed application deployment, index upload or API smoke test |
+| S3-only execution-role recovery candidate | Prepared offline, not applied or AWS-validated | See ARTIFACT_ROLE_RECOVERY.md; not a proven fix and not an application execution role |
 | Live generated answers, latency and cost | Not measured | No successful generation or cloud evaluation run; rejected-request cost unverified |
 
 Installing build tools and downloading dependencies are separate from using AWS services.
@@ -33,18 +36,32 @@ There were no application AWS service calls during these local checks.
 The owner's separate rejected Titan request is not part of the offline test run. Its actual
 incurred cost remains unverified; the available credit balance is not a measured request cost.
 
-### Windows preparation update
+### Current source snapshot and failures
 
-The owner subsequently reported `MXC_OK` with exit code 0. Local command startup therefore
-works with MXC, but the next local-agent run reported protected Git metadata, no GitHub
-name resolution inside the sandbox, Python 3.11 and no SAM CLI. Those are separate from
-AWS identity and model access, which remained successful in the supplied report.
+The real BM25 snapshot is `artifacts/index-bm25.json`, with SHA256:
 
-`scripts/setup-windows.ps1` prepares tools and performs the local build in ordinary
-PowerShell, then optionally opens MXC with workspace-write and session network access.
-It does not perform AWS deployment itself. Windows PowerShell syntax is checked separately
-in CI; this does not establish successful execution of the full setup on the owner's PC.
-See the Windows preparation section of [DEPLOYMENT.md](DEPLOYMENT.md).
+```
+c0b59fa61164859d13cfa040ddcd697ca56f527648c3d429359487527da5d0d4
+```
+
+The owner reported this local byte hash. The hosted development environment also checks
+reproducibility against the same source; a source snapshot is not a deployed index.
+
+The current local build environment works. Do not repeat toolkit installation, sign-in,
+cloning or quota requests to diagnose the two remaining AWS issues. Both failed artifact
+paths returned "The security token included in the request is invalid"; matching provider
+and STS checks do not prove the cause. No explicit CloudFormation execution role was used.
+The next bounded candidate is documented in [ARTIFACT_ROLE_RECOVERY.md](ARTIFACT_ROLE_RECOVERY.md).
+It grants S3 bucket operations only and has not been applied or tested against AWS.
+
+The separate Nova Lite daily zero quota remains a live-generation blocker. The latest
+read-only owner report identifies L-45E0AD92, not the cross-model daily quota. Its direct
+on-demand RPM and TPM values remain unverified because those entries were absent from
+both inspected quota listings. Absence alone is not a zero value.
+
+An updated support message describing both failures was sent on 2026-12-15 and visibly
+confirmed in AWS Settings. The case remained Open with no AWS response visible at that
+check. Exact account, case and request identifiers stay in private evidence.
 
 ## Continue without repeating completed setup
 
@@ -63,14 +80,13 @@ See the Windows preparation section of [DEPLOYMENT.md](DEPLOYMENT.md).
    local `alain-aws-project` profile and a working MCP session are already established.
    Do not substitute the older root-account profile. STS does not prove a profile's local
    label or an application's configured region.
-4. Resolve the Windows sandbox startup error once using the official procedure linked in
-   [DEPLOYMENT.md](DEPLOYMENT.md), or use an authorized execution environment that already
-   has the correct temporary AWS session. A hosted build does not transfer the owner's
-   local credentials or repair Windows permissions.
+4. Preserve the working Windows checkout and prepared Python/SAM environments. Investigate
+   CloudFormation delegation using the reviewed S3-only candidate. A hosted workspace does
+   not inherit the owner's local AWS session; no account mutation is performed here.
 5. Select `RetrievalMode=bm25` to avoid the zero-capacity Titan dependency. After the cost
    gate passes, build the real 20-document BM25 snapshot locally, record its exact SHA256
    and prepare the `support-assistant-demo` change set with `ConcurrencyMode=account-pool`,
-   `RetrievalMode=bm25` and model calls disabled. Never substitute a fixture index or a placeholder digest to claim
+   `RetrievalMode=bm25` and model calls disabled only after artifact provisioning works. Never substitute a fixture index or a placeholder digest to claim
    a live integration. Inspect the change set for only the documented demo resources and
    scoped role policies before executing it.
 6. Upload the exact index to the private bucket from stack outputs. Verify applied Nova Lite

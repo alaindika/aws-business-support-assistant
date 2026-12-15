@@ -122,3 +122,24 @@ model-call switch off. Two local snapshots were byte-identical, with SHA256
 Loading that snapshot reproduced the original BM25 retrieval report exactly. These are
 local packaging and retrieval checks, not evidence of a deployed API or live generation.
 
+
+## Delegation recovery preparation, 2026-12-15
+
+The owner supplied read-only findings from both failed artifact stacks: no execution
+RoleARN, invalid-security-token errors, and matching login credential providers and caller
+identities in project and SAM Python. The exact Nova Lite daily quota L-45E0AD92 was reported
+as zero. These are owner-local account findings, not hosted AWS calls.
+
+An offline helper now prepares an S3-only CloudFormation execution-role candidate, exact
+bucket template and PassRole candidate under Git-ignored private storage. It does not call
+AWS or modify IAM. Six new tests cover bucket/account scoping, no object/IAM/model grant,
+private output, invalid inputs, symlink escape and overwrite rejection. All 105 tests passed
+with unchanged application statement coverage, 94.71% (483/510). Ruff and cfn-lint of the
+actual generated offline bucket template passed. CI now repeats that offline template check.
+
+The 20-document BM25 snapshot was rebuilt locally and matched the owner's reported SHA256:
+`c0b59fa61164859d13cfa040ddcd697ca56f527648c3d429359487527da5d0d4`.
+The application implementation and template were not changed by this recovery preparation.
+No execution role, IAM permission or AWS resource was created in this hosted verification.
+The role candidate has not passed live IAM policy validation or delegated provisioning.
+It is not a verified remedy, an application execution role or evidence of live AI generation.

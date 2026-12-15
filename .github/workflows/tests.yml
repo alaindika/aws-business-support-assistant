@@ -21,6 +21,10 @@ jobs:
       - run: ruff check .
       - run: pytest --cov=support_assistant --cov-report=term-missing --cov-fail-under=80
       - run: cfn-lint template.yaml
+      - name: Validate offline S3-only recovery candidate
+        run: |
+          python scripts/prepare-artifact-role.py --expected-account 123456789012 --bucket-name support-assistant-demo-artifacts-offline-test
+          cfn-lint deployment-evidence/cfn-artifact-role/artifact-template.json
       - run: python -m support_assistant evaluate-retrieval --output /tmp/retrieval.json
       - run: diff results/offline_bm25.json /tmp/retrieval.json
   windows-setup-syntax:

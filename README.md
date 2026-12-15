@@ -11,7 +11,7 @@ customer adoption, time saved or generated-answer accuracy is made.
 
 | Verified locally | Result |
 | --- | --- |
-| Automated tests | 99 passed; 94.71% statement coverage |
+| Automated tests | 105 passed; 94.71% statement coverage |
 | SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
 | AWS model quality and deployment | Pending; Titan build attempt throttled |

@@ -5,7 +5,8 @@
 The owner authorized **US$0 out of pocket**. An Ohio project was verified in AWS Settings
 on 2026-12-12: Free plan, US$100 remaining credits, expiry 2027-06-11, US$0 due. These are
 point-in-time setup observations, not evidence of deployment or future credit availability.
-No application cloud resources have been created. The owner reported a Titan index-build
+The application stack has not been created. Failed artifact-stack records now exist; see
+[DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). The owner reported a Titan index-build
 attempt rejected with ThrottlingException and an applied on-demand RPM quota of zero.
 No successful live embeddings or generated answers have been recorded. Incurred cost has
 not been independently verified. Instructions remain a runbook until deployment evidence
@@ -120,7 +121,7 @@ $LASTEXITCODE
 ```
 
 Expected success is `MXC_OK` and exit code 0. This checks an alternative sandbox without
-changing the saved configuration. This check has not been run on the owner's Windows PC;
+changing the saved configuration. The owner subsequently reported `MXC_OK` and exit code 0;
 device support and managed policy still apply. If it fails, preserve the exact error and
 use the documented native sandbox setup procedure instead of repeatedly attempting builds.
 
@@ -155,8 +156,9 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\setup-window
 
 The execution policy above applies to the new PowerShell process, not a permanent user or
 machine setting. The expected account ID is supplied locally and is not stored in source.
-The setup script is intended for Windows PowerShell 5.1. It has not yet been executed on the
-owner's Windows PC; Linux build/test evidence does not establish Windows setup success.
+The setup script is intended for Windows PowerShell 5.1. The owner subsequently reported
+Python 3.12, the pinned application environment, isolated SAM and a successful local build.
+Preserve that prepared checkout; do not reinstall tools to diagnose delegated AWS token errors.
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -212,6 +214,16 @@ The CLI refuses to overwrite existing snapshot paths. Keep local/account deploym
 of version control until reviewed. Shared documentation must contain no session credentials.
 
 ## 3. Build and deploy with model calls disabled
+
+**Current account-specific prerequisite:** both artifact-provisioning paths failed with an
+invalid-security-token error, despite matching local SDK caller identities. Neither stack
+used an execution RoleARN. Follow [ARTIFACT_ROLE_RECOVERY.md](ARTIFACT_ROLE_RECOVERY.md) for
+the offline S3-only service-role candidate and bounded delegation check. Do not repeat
+`--guided` or `--resolve-s3` against these failures. A service role is a supported alternative,
+not an established fix. The S3-only role cannot deploy the application. Nova Lite's reported
+daily zero allowance also prevents the generated-answer smoke test, independently of S3.
+
+The commands below are the general deployment path after those prerequisites are resolved.
 
 ```bash
 sam build
@@ -292,7 +304,7 @@ usage and net bill after credits. Never infer a completed deployment from templa
 Redeploy before a controlled interview demonstration if needed. The repository and recorded
 evidence can remain public while the chargeable endpoint is disabled.
 
-## Official references, checked 2026-12-12
+## Official references, checked 2026-12-12; recovery references checked 2026-12-15
 
 - https://aws.amazon.com/free/free-tier-faqs/
 - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
@@ -313,3 +325,6 @@ evidence can remain public while the chargeable endpoint is disabled.
 - https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html
 - https://docs.aws.amazon.com/general/latest/gr/bedrock.html
 
+
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html
+- https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-deploy.html
