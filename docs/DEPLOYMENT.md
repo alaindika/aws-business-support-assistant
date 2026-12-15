@@ -1,16 +1,38 @@
 # AWS deployment and teardown runbook
 
-## Release status and cost gate
+## Deployed configuration on 2026-12-15
 
-The owner authorized **US$0 out of pocket**. An Ohio project was verified in AWS Settings
-on 2026-12-12: Free plan, US$100 remaining credits, expiry 2027-06-11, US$0 due. These are
-point-in-time setup observations, not evidence of deployment or future credit availability.
-The application stack has not been created. Failed artifact-stack records now exist; see
-[DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). The owner reported a Titan index-build
-attempt rejected with ThrottlingException and an applied on-demand RPM quota of zero.
-No successful live embeddings or generated answers have been recorded. Incurred cost has
-not been independently verified. Instructions remain a runbook until deployment evidence
-proves the corresponding steps were completed.
+See [verified results](DEPLOYMENT_STATUS.md). The disabled deployment uses an existing
+private artifact bucket and explicit CloudFormation execution roles. The original guided
+SAM steps below describe an alternative for a new environment. Do not run guided deploy
+or automatic bucket resolution against this installation.
+
+1. Build the policy snapshot and verify its SHA256. Package the built SAM template
+   with the artifact stack output as the S3 bucket and the application stack name
+   as the S3 prefix. Keep the packaged YAML private.
+2. Run `scripts/render-disabled-demo.py --account ACCOUNT --packaged PATH` with project
+   Python. Review the four files under the new Git-ignored deployment-evidence/disabled-review
+   directory. The renderer only prepares files. It assumes the project's Ohio names.
+3. For initial provisioning, review the API-only bootstrap change set. Importing the
+   IAM-protected OpenAPI definition required PUT on the API collection and permission
+   to tag HTTP APIs. Remove bootstrap access after capturing the assigned API ID.
+4. Scope subsequent execution to that API, the exact package, function, log group,
+   index bucket and PassRole to Lambda for the separate runtime role. Validate policies.
+   Review the full template and parameters before an update. On this deployment the
+   runtime role can read the index object and write its own logs only.
+5. The default stage is managed separately. CloudFormation required a tagging action
+   that Access Analyzer rejected. The operator created the stage directly using the
+   API ID output and the settings in stage.json after checking the route and absence
+   of a stage. Verify auto-deploy, burst 2 and rate 1. Do not create a second stage.
+6. Upload index.json using the index bucket output. Compare downloaded bytes with the
+   snapshot. Verify unsigned rejection and the signed disabled response. Keep all
+   generated files, request IDs and endpoint details private.
+
+For teardown, account for the separately managed stage, runtime and execution roles,
+artifact bucket and packages. Verify ownership and stack dependencies before removal.
+Preserve unrelated resources and historical failed stacks.
+
+## Cost gate
 
 Before resource creation or model usage, the owner must sign up or sign in securely, confirm
 the account plan, unused credit amount, expiration, region and service coverage. No automatic

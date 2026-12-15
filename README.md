@@ -3,18 +3,16 @@
 An evidence-linked support API for a fictional supplier, with Python retrieval, Amazon
 Bedrock adapters, an IAM-authenticated serverless deployment template and auditable evaluation.
 
-**Status: locally tested and SAM build verified; AWS deployment and live model evaluation are pending.**
-The application has not been deployed. A local operator reported a rejected Titan index-build
-attempt with zero applied embedding capacity. No successful live embeddings or generated
-answers have been recorded. No claim of production usage,
-customer adoption, time saved or generated-answer accuracy is made.
+**Deployed in AWS Ohio with model calls disabled.** The IAM-protected API rejected an
+unsigned request with HTTP 403. A signed request reached Lambda and returned HTTP 503
+with `live_usage_disabled`. See [deployment evidence and limits](docs/DEPLOYMENT_STATUS.md).
 
-| Verified locally | Result |
+| Verification | Result |
 | --- | --- |
 | Automated tests | 105 passed; 94.71% statement coverage |
 | SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
-| AWS model quality and deployment | Pending; Titan build attempt throttled |
+| Live answer quality | Unmeasured. No model was invoked during deployment. |
 
 ## See the work in two minutes
 
@@ -121,4 +119,3 @@ See [API specification](docs/API.md) for examples and failure behavior.
 This project was developed with AI assistance. Review the implementation, run it and be able
 to explain the tradeoffs before representing it in an interview. The published artifacts
 distinguish executed checks from planned cloud work.
-
