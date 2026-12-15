@@ -1,5 +1,52 @@
 # Deployment status and continuation
 
+## Verified on 2026-12-15 in AWS Ohio
+
+CloudFormation reported `UPDATE_COMPLETE` for the application. The separate artifact
+stack reached `CREATE_COMPLETE` with an S3-only execution role. Both older failed
+artifact records were preserved. The application uses a different deployment role.
+
+| Check | Observed result |
+| --- | --- |
+| Stack parameters | BM25, shared account concurrency, model calls disabled |
+| Snapshot | 20 source sections, 7,113 bytes, SHA256 verified by a fresh build and S3 readback |
+| Storage | AES256, owner enforced, public access blocked, insecure transport denied |
+| API | IAM authorization on POST /ask. Unsigned request returned 403 Forbidden |
+| Signed request | Lambda returned 503 with `live_usage_disabled` |
+| Logging | Seven-day retention. The five inspected events included the status and omitted the test question |
+| Runtime access | One index object and function log streams. No model invocation permission |
+| Live generation | Skipped. Nova Lite daily quota L-45E0AD92 was zero |
+| Billing | Active Free Plan with credits at both checks. Actual charges unmeasured |
+
+Snapshot SHA256
+
+`c0b59fa61164859d13cfa040ddcd697ca56f527648c3d429359487527da5d0d4`
+
+The signed test exercised authentication and the disabled Lambda path. It did not
+exercise cloud retrieval or generation. A shared daily quota does not demonstrate
+capacity for a specific model. Recheck model access, regional quotas, compatibility
+and credit coverage before granting invocation permission or enabling generation.
+
+See [the deployed configuration](DEPLOYMENT.md) before updating or removing resources.
+Private identifiers, URLs, request records and account-specific policies stay outside Git.
+
+### Release scope
+
+The deployment checkout passed **99 tests**. Its Lambda ZIP matched the live function
+code digest. No redeployment was performed for release reconciliation. The current
+source passed 105 core tests and 13 separate MCP tests on Windows. The MCP workflow
+runs on Linux and Windows, including one stdio test covering 37 scripted scenarios. The MCP extension
+is outside the deployed Lambda package. Scenario counts are separate from test counts.
+
+The default stage is managed outside CloudFormation. Stack status does not establish
+stage health. Follow [the stage procedure](DEPLOYMENT.md#manage-the-separate-http-api-stage)
+for independent checks, updates and removal. Generation remains disabled.
+
+## Historical record before deployment
+
+The original setup observations and continuation checklist below predate this deployment.
+Completed steps are retained for context.
+
 Updated 2026-12-15. This revision adds an explicit BM25 deployment mode that does not call
 Titan. It retains dense retrieval as a separate option and the account-pool concurrency
 choice. Live answer generation still depends on usable applied Nova Lite capacity.

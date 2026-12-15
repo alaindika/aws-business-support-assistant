@@ -1,16 +1,118 @@
 # AWS deployment and teardown runbook
 
-## Release status and cost gate
+## Deployed configuration on 2026-12-15
 
-The owner authorized **US$0 out of pocket**. An Ohio project was verified in AWS Settings
-on 2026-12-12: Free plan, US$100 remaining credits, expiry 2027-06-11, US$0 due. These are
-point-in-time setup observations, not evidence of deployment or future credit availability.
-The application stack has not been created. Failed artifact-stack records now exist; see
-[DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). The owner reported a Titan index-build
-attempt rejected with ThrottlingException and an applied on-demand RPM quota of zero.
-No successful live embeddings or generated answers have been recorded. Incurred cost has
-not been independently verified. Instructions remain a runbook until deployment evidence
-proves the corresponding steps were completed.
+See [verified results](DEPLOYMENT_STATUS.md). The disabled deployment uses an existing
+private artifact bucket and explicit CloudFormation execution roles. The original guided
+SAM steps below describe an alternative for a new environment. Do not run guided deploy
+or automatic bucket resolution against this installation.
+
+1. Build the policy snapshot and verify its SHA256. Package the built SAM template
+   with the artifact stack output as the S3 bucket and the application stack name
+   as the S3 prefix. Keep the packaged YAML private.
+2. Run `scripts/render-disabled-demo.py --account ACCOUNT --packaged PATH` with project
+   Python. Review the four files under the new Git-ignored deployment-evidence/disabled-review
+   directory. The renderer only prepares files. It assumes the project's Ohio names.
+3. For initial provisioning, review the API-only bootstrap change set. Importing the
+   IAM-protected OpenAPI definition required PUT on the API collection and permission
+   to tag HTTP APIs. Remove bootstrap access after capturing the assigned API ID.
+4. Scope subsequent execution to that API, the exact package, function, log group,
+   index bucket and PassRole to Lambda for the separate runtime role. Validate policies.
+   Review the full template and parameters before an update. On this deployment the
+   runtime role can read the index object and write its own logs only.
+5. The default stage is managed separately. CloudFormation required a tagging action
+   that Access Analyzer rejected. The operator created the stage directly using the
+   API ID output and the settings in stage.json after checking the route and absence
+   of a stage. Verify auto-deploy, burst 2 and rate 1. Do not create a second stage.
+6. Upload index.json using the index bucket output. Compare downloaded bytes with the
+   snapshot. Verify unsigned rejection and the signed disabled response. Keep all
+   generated files, request IDs and endpoint details private.
+
+For teardown, account for the separately managed stage, runtime and execution roles,
+artifact bucket and packages. Verify ownership and stack dependencies before removal.
+Preserve unrelated resources and historical failed stacks.
+
+## Manage the separate HTTP API stage
+
+**Stack status and CloudFormation drift checks do not cover the $default stage.**
+The stack owns the HTTP API. The stage was created directly and can change or disappear
+independently. Never create another stage to work around a mismatch. Use the project
+Python with boto3. In a private operator session set AWS_PROFILE, EXPECTED_ACCOUNT
+and EXPECTED_API_ID from the approved deployment record. Do not derive the expected
+values from the live response under review. Run the following setup in one Python
+session before any operation. It makes read-only requests.
+
+```python
+import os
+import boto3
+
+def require(ok):
+    if not ok:
+        raise RuntimeError("Unexpected deployment state. Stop and review.")
+
+region = "us-east-2"
+session = boto3.Session(profile_name=os.environ["AWS_PROFILE"], region_name=region)
+account = session.client("sts").get_caller_identity()["Account"]
+require(account == os.environ["EXPECTED_ACCOUNT"])
+cfn = session.client("cloudformation")
+stack = cfn.describe_stacks(StackName="support-assistant-demo")["Stacks"][0]
+require(stack["StackStatus"] in {"CREATE_COMPLETE", "UPDATE_COMPLETE"})
+out = {x["OutputKey"]: x["OutputValue"] for x in stack["Outputs"]}
+api = out["ApiId"]
+require(api == os.environ["EXPECTED_API_ID"])
+require(out["ApiEndpoint"] == f"https://{api}.execute-api.{region}.amazonaws.com/ask")
+require(out["ModelCallsEnabled"] == "false")
+gw = session.client("apigatewayv2")
+require(gw.get_api(ApiId=api)["ProtocolType"] == "HTTP")
+routes = gw.get_routes(ApiId=api)
+require(len(routes["Items"]) == 1 and not routes.get("NextToken"))
+route = routes["Items"][0]
+require(route["RouteKey"] == "POST /ask" and route["AuthorizationType"] == "AWS_IAM")
+target = {"ApiId": api, "StageName": "$default"}
+before = gw.get_stage(**target)
+require(before["StageName"] == "$default" and not before.get("RouteSettings"))
+settings = dict(ThrottlingBurstLimit=2, ThrottlingRateLimit=1.0, DetailedMetricsEnabled=False)
+
+def verify_stage():
+    current = gw.get_stage(**target)
+    require(current["AutoDeploy"] and not current.get("RouteSettings"))
+    require(all(current["DefaultRouteSettings"].get(k) == v for k, v in settings.items()))
+    deployment = gw.get_deployment(ApiId=api, DeploymentId=current["DeploymentId"])
+    require(deployment["DeploymentStatus"] == "DEPLOYED")
+    print("Default stage verified")
+
+verify_stage()
+```
+
+**Update only under separate authorization.** Review the private before-state and
+pending API changes first. Auto-deploy can publish them. If only the default settings
+need restoring, repeat the identity and target checks above, then use this block
+instead of the final verification call. Stop on unexpected overrides or ownership
+changes. This does not replace routes or modify another stage.
+
+```python
+gw.update_stage(**target, AutoDeploy=True, DefaultRouteSettings=settings)
+verify_stage()
+```
+
+**Teardown only under separate authorization.** Before deleting the parent stack,
+repeat setup and verification. Confirm no other stages or external dependents would
+be affected by deleting the parent API. Remove only this API's literal default stage.
+Only a not-found response for that stage confirms removal. Stop on any other error.
+
+```python
+stages = gw.get_stages(ApiId=api)
+require(not stages.get("NextToken") and [s["StageName"] for s in stages["Items"]] == ["$default"])
+gw.delete_stage(**target)
+try:
+    gw.get_stage(**target)
+except gw.exceptions.NotFoundException:
+    print("Default stage removed")
+else:
+    raise RuntimeError("Stage still present. Stop before deleting the stack.")
+```
+
+## Cost gate
 
 Before resource creation or model usage, the owner must sign up or sign in securely, confirm
 the account plan, unused credit amount, expiration, region and service coverage. No automatic
@@ -296,7 +398,7 @@ usage and net bill after credits. Never infer a completed deployment from templa
 1. Set ModelCallsEnabled=false, or remove the API to stop new authenticated calls.
 2. Record evidence needed for the demo and review it for secrets before publishing.
 3. Empty the specific project IndexBucketName bucket. It contains only this demo index.
-4. Run sam delete for the exact support-assistant-demo stack and verified region.
+4. Complete the separate stage teardown above before deleting the parent API. Run sam delete for the exact support-assistant-demo stack and verified region.
 5. Inspect remaining SAM artifact buckets, logs and other project resources. SAM-managed build
    artifacts can outlive the application stack; delete only identified project artifacts.
 6. Check Billing/Cost Explorer after reporting delays and again later for residual usage.
