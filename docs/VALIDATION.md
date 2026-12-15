@@ -143,3 +143,22 @@ The application implementation and template were not changed by this recovery pr
 No execution role, IAM permission or AWS resource was created in this hosted verification.
 The role candidate has not passed live IAM policy validation or delegated provisioning.
 It is not a verified remedy, an application execution role or evidence of live AI generation.
+
+## Local MCP tools, 2026-12-15
+
+The optional stdio extension uses mcp==2.3.0 in an isolated environment. All 13 MCP tests
+passed, including a real SDK client/server subprocess run over 37 scripted scenarios and
+a concurrent-retry test of SQLite idempotency. All 105 core tests, Ruff and source-template
+lint also passed. Core application coverage remains the earlier measured 94.71%; it is
+not a coverage claim for the new MCP module.
+
+The final protocol audit completed 217 successful tool calls, eight scripted review cases
+(preview, commit, retry), and four rejected invalid-input calls. It retained the original
+22/23 all-required-source hit@5 result for answerable test cases. Local timing observations
+and exact source/index/case hashes are recorded in results/mcp_contract_summary.json.
+
+MCP Inspector CLI 2.19.0 actually listed all three tools and read CUSTOM_RETURNS. Its JSON
+outputs were inspected locally. No browser Inspector session, model-selected tool routing,
+Claude integration, AWS call, external ticket delivery or production latency result is
+claimed. The 37 cases prescribe tool sequences using existing labels; they are protocol
+scenarios, not a held-out agent decision benchmark.

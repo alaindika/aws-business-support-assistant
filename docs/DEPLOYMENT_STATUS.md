@@ -28,7 +28,8 @@ choice. Live answer generation still depends on usable applied Nova Lite capacit
 | Local credential comparison | Project and SAM Python both used login and the same expected principal | Owner's read-only report; STS success does not validate delegated resource provisioning |
 | Application stack | Does not exist | No completed application deployment, index upload or API smoke test |
 | S3-only execution-role recovery candidate | Prepared offline, not applied or AWS-validated | See ARTIFACT_ROLE_RECOVERY.md; not a proven fix and not an application execution role |
-| Live generated answers, latency and cost | Not measured | No successful generation or cloud evaluation run; rejected-request cost unverified |
+| Local MCP extension | 13 tests and 37 scripted stdio scenarios passed; Inspector CLI list/read passed | No Claude, model routing or AWS requests; see MCP.md |
+| Live generated answers, inference latency and cost | Not measured | No successful generation or cloud evaluation run; rejected-request cost unverified |
 
 Installing build tools and downloading dependencies are separate from using AWS services.
 SAM telemetry and EC2 credential metadata discovery were disabled for the hosted build.

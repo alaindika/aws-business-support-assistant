@@ -11,7 +11,8 @@ customer adoption, time saved or generated-answer accuracy is made.
 
 | Verified locally | Result |
 | --- | --- |
-| Automated tests | 105 passed; 94.71% statement coverage |
+| Core automated tests | 105 passed; 94.71% application statement coverage |
+| Optional local MCP | Three stdio tools; 37 scripted protocol scenarios, no LLM routing claim |
 | SAM deployment package | Build, imports and disabled-call check passed |
 | Offline retrieval, all required sources in top five | 22/23 answerable questions |
 | AWS model quality and deployment | Pending; Titan build attempt throttled |
@@ -122,3 +123,12 @@ This project was developed with AI assistance. Review the implementation, run it
 to explain the tradeoffs before representing it in an interview. The published artifacts
 distinguish executed checks from planned cloud work.
 
+
+## Local MCP extension
+
+[Run and inspect the local policy tools](docs/MCP.md): BM25 search, allowlisted policy
+lookup and a preview-first, idempotent SQLite review queue. The official MCP SDK client
+executes 37 scripted scenarios over real stdio; MCP Inspector CLI independently listed the
+three tools and read a policy. Tool timings are local measurements, not inference latency.
+The extension does not use Claude, invoke AWS, select tools autonomously or notify staff.
+It is optional and separate from the Lambda package and deployment dependencies.
